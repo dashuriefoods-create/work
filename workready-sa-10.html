@@ -1,0 +1,3824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WorkReady SA – Find Your Opportunity</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* SA identity colours — refined */
+    --green:   #00694A;
+    --gold:    #E6A817;
+    --gold-lt: #FDF0CC;
+    --red:     #C8312C;
+    --blue:    #001858;
+    --navy:    #001041;
+    --royal:   #0B4F9C;
+
+    /* Neutral palette */
+    --white:   #FFFFFF;
+    --paper:   #F7F5F0;   /* warm off-white background */
+    --mid:     #EAE7E0;
+    --border:  #DDD9D0;
+    --surface: #FFFFFF;
+    --text:    #0D0D0D;
+    --body:    #2E2C28;
+    --muted:   #6B6860;
+
+    /* Design tokens */
+    --radius:  12px;
+    --radius-lg: 20px;
+    --shadow-sm: 0 1px 4px rgba(0,0,0,.06), 0 4px 16px rgba(0,0,0,.05);
+    --shadow:    0 2px 8px rgba(0,0,0,.06), 0 8px 32px rgba(0,0,0,.08);
+    --shadow-lg: 0 4px 16px rgba(0,0,0,.1), 0 20px 60px rgba(0,0,0,.12);
+
+    /* Type */
+    --font-display: 'Playfair Display', Georgia, serif;
+    --font-body:    'DM Sans', system-ui, -apple-system, sans-serif;
+  }
+
+
+  /* ─── Push Notifications Panel ─── */
+  .pn-history-item {
+    background: var(--surface); border-radius: 10px;
+    border: 1px solid var(--border); padding: 13px 16px;
+    margin-bottom: 10px; transition: box-shadow .18s;
+  }
+  .pn-history-item:hover { box-shadow: var(--shadow-sm); }
+  .pn-hi-top { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:5px; }
+  .pn-hi-title { font-weight: 700; font-size: .88rem; color: var(--text); flex:1; }
+  .pn-hi-meta { font-size:.68rem; color:var(--muted); white-space:nowrap; }
+  .pn-hi-body { font-size:.8rem; color:var(--muted); line-height:1.5; margin-bottom:6px; }
+  .pn-hi-tags { display:flex; flex-wrap:wrap; gap:5px; }
+
+  .pn-sched-item {
+    background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px;
+    padding: 12px 14px; margin-bottom:10px;
+    display:flex; justify-content:space-between; align-items:center; gap:10px;
+  }
+  .pn-sched-info { flex:1; min-width:0; }
+  .pn-sched-title { font-weight:700; font-size:.85rem; color:var(--text); }
+  .pn-sched-when  { font-size:.72rem; color:#92400e; margin-top:2px; }
+  .pn-sched-actions { display:flex; gap:6px; flex-shrink:0; }
+
+  .pn-cat-item {
+    background: var(--paper); border:1px solid var(--border); border-radius:9px;
+    padding:10px 14px; margin-bottom:8px;
+    display:flex; justify-content:space-between; align-items:center; gap:10px;
+  }
+  .pn-cat-label { font-weight:600; font-size:.85rem; color:var(--text); }
+  .pn-subcat-chip {
+    display:inline-flex; align-items:center; gap:5px;
+    background:var(--mid); border-radius:6px; padding:3px 9px;
+    font-size:.7rem; font-weight:600; color:var(--muted);
+    cursor:pointer; transition:background .15s;
+  }
+  .pn-subcat-chip:hover { background:var(--border); }
+  .pn-subcat-chip button { background:none;border:none;cursor:pointer;color:var(--red);font-size:.7rem;padding:0; }
+
+  .sent-badge   { background:#d0f0e4;color:#005c3a; font-size:.65rem; font-weight:700; padding:3px 8px; border-radius:5px; }
+  .sched-badge  { background:#fdf0cc;color:#8a6000; font-size:.65rem; font-weight:700; padding:3px 8px; border-radius:5px; }
+  .failed-badge { background:#ffe0de;color:#a02020; font-size:.65rem; font-weight:700; padding:3px 8px; border-radius:5px; }
+
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--paper);
+    color: var(--body);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* ─── Notification Preferences (seeker) ─── */
+  .np-cat-block {
+    background: var(--surface); border: 1.5px solid var(--border);
+    border-radius: 11px; overflow: hidden;
+    transition: border-color .18s;
+  }
+  .np-cat-block.selected { border-color: #6d28d9; }
+
+  .np-cat-header {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 16px; cursor: pointer;
+    transition: background .15s;
+  }
+  .np-cat-header:hover { background: var(--paper); }
+
+  .np-cat-toggle { flex-shrink: 0; }
+  .np-cat-info { flex: 1; min-width: 0; }
+  .np-cat-name { font-weight: 700; font-size: .88rem; color: var(--text); }
+  .np-cat-desc { font-size: .72rem; color: var(--muted); margin-top: 2px; }
+  .np-cat-chevron {
+    font-size: .75rem; color: var(--muted); transition: transform .2s; flex-shrink:0;
+  }
+  .np-cat-chevron.open { transform: rotate(180deg); }
+
+  .np-subcats {
+    display: none; padding: 0 16px 14px;
+    border-top: 1px solid var(--mid);
+  }
+  .np-subcats.open { display: block; }
+  .np-subcat-grid {
+    display: flex; flex-wrap: wrap; gap: 7px; padding-top: 12px;
+  }
+  .np-sub-chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 5px 12px; border-radius: 20px;
+    font-size: .75rem; font-weight: 600; cursor: pointer;
+    border: 1.5px solid var(--border); background: var(--paper);
+    color: var(--muted); transition: all .15s; user-select: none;
+  }
+  .np-sub-chip.active {
+    background: #f5f3ff; border-color: #6d28d9; color: #4338ca;
+  }
+  .np-sub-chip:hover { border-color: #a78bfa; color: #5b21b6; }
+
+  /* ── Flag stripe ── */
+  .flag-stripe { display:flex; height:5px; }
+  .flag-stripe span:nth-child(1) { flex:1; background:var(--red); }
+  .flag-stripe span:nth-child(2) { flex:1; background:#fff; }
+  .flag-stripe span:nth-child(3) { flex:1; background:var(--blue); }
+  .flag-stripe span:nth-child(4) { flex:1; background:#fff; }
+  .flag-stripe span:nth-child(5) { flex:1; background:var(--green); }
+  .flag-stripe span:nth-child(6) { flex:1; background:var(--gold); }
+
+  /* ── Header ── */
+  header {
+    background: var(--navy);
+    color: #fff;
+    padding: 20px 32px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    border-bottom: 1px solid rgba(255,255,255,.07);
+    box-shadow: 0 4px 24px rgba(0,0,0,.28);
+  }
+
+  .logo-area { display:flex; align-items:center; gap:14px; }
+
+  .logo-badge {
+    width: 44px; height: 44px;
+    background: linear-gradient(135deg, var(--gold) 0%, #c88e10 100%);
+    border-radius: 10px;
+    display: flex; align-items:center; justify-content:center;
+    font-family: var(--font-display);
+    font-weight: 700; font-size: 15px; color: var(--navy);
+    letter-spacing: -0.5px;
+    box-shadow: 0 2px 8px rgba(230,168,23,.4);
+  }
+
+  .logo-text h1 {
+    font-family: var(--font-display);
+    font-size: 1.2rem; font-weight: 700;
+    letter-spacing: .3px; color: #fff;
+  }
+  .logo-text p { font-size: .72rem; opacity: .55; margin-top: 1px; letter-spacing:.3px; font-weight:400; }
+
+  .header-btns { display:flex; gap:10px; flex-wrap:wrap; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 9px 20px;
+    border: none; border-radius: 8px; cursor: pointer;
+    font-family: var(--font-body);
+    font-size: .82rem; font-weight: 600; letter-spacing: .2px;
+    transition: all .18s ease;
+  }
+  .btn-gold {
+    background: linear-gradient(135deg, var(--gold) 0%, #c88e10 100%);
+    color: var(--navy);
+    box-shadow: 0 2px 8px rgba(230,168,23,.35);
+  }
+  .btn-gold:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(230,168,23,.45); }
+  .btn-green { background: var(--green); color: #fff; }
+  .btn-green:hover { background: #00805a; transform:translateY(-1px); }
+  .btn-red   { background: var(--red); color: #fff; }
+  .btn-red:hover { background: #b02a25; }
+  .btn-outline {
+    background: transparent; color: rgba(255,255,255,.85);
+    border: 1px solid rgba(255,255,255,.22);
+  }
+  .btn-outline:hover { background: rgba(255,255,255,.08); border-color:rgba(255,255,255,.5); color:#fff; }
+  .btn-ghost {
+    background: transparent; color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { background: var(--mid); color: var(--text); }
+
+  /* ── Views ── */
+  .view { display:none; }
+  .view.active { display:block; }
+
+  /* ─────────────────────────────────────────
+     BOARD VIEW
+  ───────────────────────────────────────── */
+  .board-hero {
+    background: var(--navy);
+    color: #fff;
+    padding: 0;
+    position: relative;
+    overflow: hidden;
+    min-height: 340px;
+    display: flex;
+    align-items: stretch;
+  }
+
+  /* Geometric SA-flag accent panel on right */
+  .board-hero::after {
+    content: '';
+    position: absolute;
+    right: 0; top: 0; bottom: 0;
+    width: 38%;
+    background:
+      linear-gradient(135deg,
+        rgba(0,105,74,.55) 0%,
+        rgba(0,16,65,.0) 50%),
+      repeating-linear-gradient(
+        -45deg,
+        transparent,
+        transparent 18px,
+        rgba(230,168,23,.06) 18px,
+        rgba(230,168,23,.06) 36px
+      );
+    clip-path: polygon(12% 0, 100% 0, 100% 100%, 0 100%);
+    pointer-events: none;
+  }
+
+  .hero-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 60px 40px 52px;
+    width: 100%;
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: .7rem; font-weight: 600; letter-spacing: 1.8px;
+    text-transform: uppercase; color: var(--gold);
+    margin-bottom: 18px;
+  }
+  .hero-eyebrow::before {
+    content: '';
+    display: block;
+    width: 28px; height: 2px;
+    background: var(--gold);
+    border-radius: 1px;
+  }
+
+  .board-hero h2 {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -.5px;
+    color: #fff;
+    max-width: 560px;
+    margin-bottom: 14px;
+  }
+  .board-hero h2 em {
+    font-style: normal;
+    color: var(--gold);
+  }
+
+  .board-hero .hero-sub {
+    font-size: .95rem;
+    color: rgba(255,255,255,.6);
+    max-width: 420px;
+    line-height: 1.65;
+    margin-bottom: 32px;
+    font-weight: 300;
+  }
+
+  .search-bar {
+    max-width: 520px;
+    display: flex; gap: 0;
+    background: #fff;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 8px 32px rgba(0,0,0,.32), 0 2px 8px rgba(0,0,0,.2);
+  }
+  .search-bar input {
+    flex: 1; border: none; outline: none; padding: 14px 20px;
+    font-family: var(--font-body);
+    font-size: .9rem; color: var(--text); background: transparent;
+  }
+  .search-bar input::placeholder { color: var(--muted); }
+  .search-bar button {
+    background: var(--gold);
+    border: none; cursor: pointer;
+    padding: 0 24px;
+    font-family: var(--font-body);
+    font-size: .85rem; font-weight: 700;
+    color: var(--navy);
+    letter-spacing: .3px;
+    transition: background .18s;
+  }
+  .search-bar button:hover { background: #d09810; }
+
+  /* Stats bar */
+  .stats-bar {
+    display: flex; gap: 0;
+    margin-top: 32px;
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 10px;
+    overflow: hidden;
+    max-width: 440px;
+    background: rgba(255,255,255,.04);
+  }
+  .stat-pill {
+    flex: 1;
+    padding: 14px 20px;
+    text-align: center;
+    border-right: 1px solid rgba(255,255,255,.1);
+  }
+  .stat-pill:last-child { border-right: none; }
+  .stat-pill .stat-num {
+    font-family: var(--font-display);
+    font-size: 1.5rem; font-weight: 700;
+    color: var(--gold); display: block;
+  }
+  .stat-pill .stat-label {
+    font-size: .65rem; font-weight: 500;
+    letter-spacing: .8px; text-transform: uppercase;
+    opacity: .55; margin-top: 2px; display: block;
+  }
+
+  /* Hero illustration pills */
+  .hero-illustration {
+    display: flex; gap: 10px; margin-top: 28px; flex-wrap: wrap;
+  }
+  .hero-illustration .hi-item {
+    display: flex; align-items: center; gap: 7px;
+    background: rgba(255,255,255,.07);
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 8px; padding: 8px 14px;
+    font-size: .75rem; font-weight: 500;
+    color: rgba(255,255,255,.75);
+    letter-spacing: .2px;
+    transition: background .18s;
+  }
+  .hero-illustration .hi-item:hover { background: rgba(255,255,255,.12); }
+  .hero-illustration .hi-emoji { font-size: 1rem; }
+  .hero-illustration .hi-label { /* label text inline */ }
+
+  /* Board content */
+  .board-content {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 36px 32px 60px;
+  }
+
+  .section-label {
+    font-size: .65rem; font-weight: 700; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--muted);
+    margin-bottom: 20px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1; height: 1px;
+    background: linear-gradient(to right, var(--border), transparent);
+  }
+
+  /* Post grid */
+  .post-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+  }
+
+  .post-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--green);
+    transition: transform .2s ease, box-shadow .2s ease, border-left-color .2s;
+    display: flex;
+    flex-direction: column;
+  }
+  .post-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow);
+    border-left-color: var(--gold);
+  }
+  .post-card.urgent { border-left-color: var(--red); }
+  .post-card.urgent:hover { border-left-color: #ff6b63; }
+  .post-card.training { border-left-color: var(--gold); }
+
+  .card-body { padding: 20px 20px 14px; flex: 1; }
+
+  .card-ref {
+    font-size: .62rem; font-weight: 700; letter-spacing: 1.5px;
+    color: var(--muted); margin-bottom: 8px; text-transform: uppercase;
+  }
+
+  .card-title {
+    font-family: var(--font-display);
+    font-size: 1.05rem; font-weight: 700;
+    color: var(--text); margin-bottom: 8px;
+    line-height: 1.3;
+  }
+
+  .card-desc {
+    font-size: .82rem; color: var(--muted);
+    line-height: 1.65; margin-bottom: 14px;
+    font-weight: 400;
+  }
+
+  .card-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag {
+    font-size: .68rem; font-weight: 600; padding: 4px 10px;
+    border-radius: 6px; letter-spacing: .2px;
+    background: var(--mid); color: var(--muted);
+  }
+  .tag.green { background: #d0f0e4; color: #005c3a; }
+  .tag.gold  { background: #fdf0cc; color: #8a6000; }
+  .tag.blue  { background: #dde8ff; color: #003080; }
+  .tag.red   { background: #ffe0de; color: #a02020; }
+
+  .card-footer {
+    padding: 14px 20px;
+    border-top: 1px solid var(--mid);
+    font-size: .73rem; color: var(--muted);
+    display: flex; justify-content: space-between; align-items: center;
+    background: #fafaf8;
+  }
+
+  .card-apply-btn {
+    background: var(--navy);
+    color: #fff;
+    border: none; border-radius: 7px;
+    padding: 7px 16px;
+    font-family: var(--font-body);
+    font-size: .75rem; font-weight: 600;
+    cursor: pointer; letter-spacing: .3px;
+    transition: background .18s, transform .15s;
+  }
+  .card-apply-btn:hover { background: var(--blue); transform:translateY(-1px); }
+
+  #jobRef[readonly] {
+    background: #eef8f3 !important;
+    border-color: var(--green) !important;
+    color: var(--green) !important;
+    cursor: default;
+  }
+
+  /* Featured badge */
+  .featured-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: var(--gold-lt); color: #7a5800;
+    font-size: .63rem; font-weight: 700; letter-spacing: .6px;
+    text-transform: uppercase; padding: 4px 10px; border-radius: 6px;
+    margin-bottom: 10px;
+    border: 1px solid rgba(230,168,23,.3);
+  }
+
+  /* Empty state */
+  .empty-state {
+    text-align: center; padding: 80px 20px; color: var(--muted);
+  }
+  .empty-state .es-icon { font-size: 3rem; margin-bottom: 14px; opacity: .6; }
+  .empty-state p { font-size: .9rem; line-height: 1.6; }
+
+  /* ─────────────────────────────────────────
+     MODAL
+  ───────────────────────────────────────── */
+  .modal-bg {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,10,40,.72);
+    backdrop-filter: blur(4px);
+    z-index: 100;
+    align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-bg.open { display: flex; }
+
+  .modal {
+    background: var(--surface); border-radius: var(--radius-lg);
+    max-width: 660px; width: 100%;
+    max-height: 90vh; overflow-y: auto;
+    box-shadow: 0 24px 80px rgba(0,0,0,.35), 0 8px 24px rgba(0,0,0,.18);
+    border: 1px solid var(--border);
+  }
+
+  .modal-header {
+    background: var(--navy); color: #fff; padding: 20px 26px;
+    display: flex; justify-content: space-between; align-items: center;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    position: sticky; top: 0; z-index: 1;
+  }
+  .modal-header h3 {
+    font-family: var(--font-display);
+    font-size: 1.05rem; font-weight: 700;
+  }
+  .modal-close {
+    background: rgba(255,255,255,.1); border: none;
+    color: #fff; font-size: 1rem; cursor: pointer;
+    width: 32px; height: 32px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    transition: background .18s;
+  }
+  .modal-close:hover { background: rgba(255,255,255,.2); }
+  .modal-body { padding: 32px; }
+
+  .post-detail-ref {
+    display: inline-block; background: var(--gold-lt); color: #7a5800;
+    font-size: .65rem; font-weight: 700; letter-spacing: 1.2px;
+    text-transform: uppercase;
+    padding: 4px 12px; border-radius: 6px; margin-bottom: 16px;
+    border: 1px solid rgba(230,168,23,.3);
+  }
+  .post-detail-title {
+    font-family: var(--font-display);
+    font-size: 2rem; font-weight: 700; color: var(--text);
+    line-height: 1.2; margin-bottom: 16px;
+  }
+  .post-detail-section { margin-top: 28px; }
+  .post-detail-section h4 {
+    font-size: .62rem; font-weight: 700; letter-spacing: 1.5px;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 10px;
+  }
+  .post-detail-section p {
+    font-size: .92rem; line-height: 1.75; color: var(--body);
+  }
+
+  .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .detail-item {
+    background: var(--paper); border: 1px solid var(--border); border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .detail-item .di-label {
+    font-size: .62rem; font-weight: 700; letter-spacing: 1px;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 4px;
+  }
+  .detail-item .di-val { font-size: .92rem; font-weight: 600; color: var(--text); }
+
+  .apply-notice {
+    background: #f0faf5;
+    border: 1px solid rgba(0,105,74,.2);
+    border-left: 4px solid var(--green);
+    border-radius: 10px; padding: 18px 20px; margin-top: 28px;
+    font-size: .88rem; line-height: 1.65; color: var(--body);
+    display: flex; gap: 14px; align-items: flex-start;
+  }
+  .apply-notice .an-icon { font-size: 1.3rem; flex-shrink: 0; }
+  .apply-notice strong { display:block; font-size:.95rem; margin-bottom:5px; color:var(--text); }
+
+  .btn-apply-primary {
+    background: linear-gradient(135deg, var(--blue) 0%, var(--navy) 100%);
+    color: #fff; border: none; border-radius: 10px;
+    height: 56px; width: 100%;
+    font-family: var(--font-body);
+    font-size: 1rem; font-weight: 600; letter-spacing: .3px;
+    box-shadow: 0 4px 20px rgba(0,24,88,.35);
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    cursor: pointer; transition: all .2s;
+  }
+  .btn-apply-primary:hover {
+    background: linear-gradient(135deg, #0040c0 0%, var(--blue) 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 28px rgba(0,24,88,.4);
+  }
+
+  /* ─────────────────────────────────────────
+     FORM VIEW
+  ───────────────────────────────────────── */
+  .form-view { max-width: 740px; margin: 0 auto; padding: 36px 24px 80px; }
+  .form-card {
+    background: var(--surface); border-radius: var(--radius-lg);
+    box-shadow: var(--shadow); overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .form-hero {
+    background: linear-gradient(135deg, var(--green) 0%, #008f56 100%);
+    color: #fff; padding: 28px 32px;
+    position: relative; overflow: hidden;
+  }
+  .form-hero::after {
+    content: '';
+    position: absolute; right: -20px; top: -20px;
+    width: 180px; height: 180px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.06);
+    pointer-events: none;
+  }
+  .form-hero h2 {
+    font-family: var(--font-display);
+    font-size: 1.4rem; font-weight: 700; margin-bottom: 6px;
+  }
+  .form-hero p { font-size: .84rem; opacity: .8; line-height: 1.5; font-weight: 300; }
+  .form-progress { display:flex; gap:4px; margin-top:18px; }
+  .form-progress span {
+    flex: 1; height: 4px; background: rgba(255,255,255,.25);
+    border-radius: 2px; transition: background .3s;
+  }
+  .form-progress span.done { background: var(--gold); }
+
+  .form-section { padding: 26px 32px; border-bottom: 1px solid var(--mid); }
+  .form-section:last-of-type { border-bottom: none; }
+  .form-section-title {
+    font-size: .65rem; font-weight: 700; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--blue); margin-bottom: 20px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .form-section-title::before {
+    content: ''; display: block;
+    width: 20px; height: 3px;
+    background: linear-gradient(to right, var(--gold), var(--green));
+    border-radius: 2px;
+  }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .form-row.full { grid-template-columns: 1fr; }
+  .form-row.three { grid-template-columns: 1fr 1fr 1fr; }
+
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label { font-size: .78rem; font-weight: 600; color: var(--text); letter-spacing: .2px; }
+  .field label .req { color: var(--red); margin-left: 2px; }
+  .field input, .field select, .field textarea {
+    border: 1.5px solid var(--border); border-radius: 8px; padding: 10px 14px;
+    font-family: var(--font-body);
+    font-size: .88rem; color: var(--text); outline: none;
+    transition: border .18s, box-shadow .18s;
+    background: var(--surface);
+  }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(0,24,88,.08);
+  }
+  .field textarea { resize: vertical; min-height: 90px; }
+  .field .hint { font-size: .72rem; color: var(--muted); font-weight: 400; }
+  .field.error input, .field.error select, .field.error textarea { border-color: var(--red); }
+  .field .err-msg { font-size: .72rem; color: var(--red); font-weight: 600; }
+
+  .checkbox-group { display: flex; flex-direction: column; gap: 9px; }
+  .checkbox-item { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+  .checkbox-item input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--green); cursor: pointer; }
+  .checkbox-item span { font-size: .85rem; color: var(--body); }
+
+  .radio-group { display: flex; flex-wrap: wrap; gap: 10px; }
+  .radio-item {
+    display: flex; align-items: center; gap: 8px;
+    border: 1.5px solid var(--border); border-radius: 8px; padding: 9px 16px;
+    cursor: pointer; transition: all .18s; user-select: none;
+  }
+  .radio-item input[type=radio] { accent-color: var(--green); }
+  .radio-item:has(input:checked) { border-color: var(--green); background: #f0faf5; }
+
+  .form-actions {
+    padding: 24px 32px;
+    display: flex; justify-content: space-between; align-items: center;
+    background: #fafaf8; border-top: 1px solid var(--border);
+  }
+  .form-actions .notice { font-size: .72rem; color: var(--muted); max-width: 280px; line-height:1.5; }
+
+  .submit-success { text-align: center; padding: 60px 30px; display: none; }
+  .submit-success.show { display: block; }
+  .success-icon { font-size: 3.5rem; margin-bottom: 18px; }
+
+  .ref-box {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--blue) 100%);
+    color: #fff; border-radius: 12px; padding: 18px 28px;
+    display: inline-block; margin: 18px auto;
+    box-shadow: 0 8px 24px rgba(0,16,65,.3);
+  }
+  .ref-box .ref-label { font-size:.65rem; letter-spacing:1.5px; text-transform:uppercase; opacity:.6; }
+  .ref-box .ref-code {
+    font-family: var(--font-display);
+    font-size: 1.8rem; font-weight: 700; letter-spacing: 4px; margin-top: 4px;
+  }
+
+  /* ─────────────────────────────────────────
+     ADMIN
+  ───────────────────────────────────────── */
+  .admin-view { max-width: 1040px; margin: 0 auto; padding: 32px 24px 80px; }
+
+  .pin-gate {
+    max-width: 380px; margin: 80px auto;
+    background: var(--surface);
+    border-radius: var(--radius-lg); box-shadow: var(--shadow-lg);
+    overflow: hidden; border: 1px solid var(--border);
+  }
+  .pin-gate-top {
+    background: linear-gradient(135deg, var(--navy), var(--blue));
+    color: #fff; padding: 28px 32px; text-align: center;
+  }
+  .pin-gate-top h3 {
+    font-family: var(--font-display);
+    font-size: 1.2rem; font-weight: 700; margin-bottom: 6px;
+  }
+  .pin-gate-top p { font-size: .8rem; opacity: .65; font-weight: 300; }
+  .pin-gate-body { padding: 32px; }
+
+  .pin-dots { display: flex; justify-content: center; gap: 14px; margin-bottom: 28px; }
+  .pin-dot {
+    width: 14px; height: 14px; border-radius: 50%;
+    border: 2px solid var(--border); transition: all .2s;
+  }
+  .pin-dot.filled { background: var(--blue); border-color: var(--blue); }
+
+  .pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 240px; margin: 0 auto; }
+  .pin-key {
+    aspect-ratio: 1; background: var(--paper);
+    border: 1px solid var(--border); border-radius: 10px;
+    font-family: var(--font-body);
+    font-size: 1.25rem; font-weight: 600; cursor: pointer; color: var(--text);
+    transition: all .15s;
+  }
+  .pin-key:hover { background: var(--mid); border-color: var(--navy); transform: scale(1.04); }
+  .pin-key.del { background: #fff0ef; color: var(--red); border-color: #ffd0ce; font-size: .85rem; }
+  .pin-error { color: var(--red); font-size: .8rem; text-align: center; margin-top: 12px; font-weight: 600; }
+
+  .admin-header-bar {
+    background: var(--surface); border-radius: var(--radius);
+    box-shadow: var(--shadow-sm); padding: 18px 24px; margin-bottom: 24px;
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 12px;
+    border: 1px solid var(--border);
+  }
+  .admin-header-bar h2 {
+    font-family: var(--font-display);
+    font-size: 1.15rem; font-weight: 700; color: var(--navy);
+  }
+
+  .admin-tabs {
+    display: flex; gap: 0; background: var(--mid);
+    border-radius: 10px; padding: 4px; margin-bottom: 24px;
+    border: 1px solid var(--border);
+  }
+  .admin-tab {
+    flex: 1; text-align: center; padding: 9px 18px;
+    border: none; background: none; cursor: pointer;
+    font-family: var(--font-body);
+    font-size: .82rem; font-weight: 600; color: var(--muted);
+    border-radius: 7px; transition: all .18s;
+  }
+  .admin-tab.active {
+    background: var(--surface); color: var(--navy);
+    box-shadow: 0 1px 6px rgba(0,0,0,.1);
+  }
+
+  .admin-panel { display: none; }
+  .admin-panel.active { display: block; }
+
+  .application-card {
+    background: var(--surface); border-radius: var(--radius);
+    box-shadow: var(--shadow-sm); margin-bottom: 12px;
+    overflow: hidden; border: 1px solid var(--border);
+    transition: box-shadow .18s;
+  }
+  .application-card:hover { box-shadow: var(--shadow); }
+
+  .app-card-head {
+    padding: 16px 20px;
+    display: flex; justify-content: space-between; align-items: center;
+    cursor: pointer; gap: 12px;
+    transition: background .15s;
+  }
+  .app-card-head:hover { background: #fafaf8; }
+
+  .app-ref-name { display: flex; align-items: center; gap: 14px; }
+  .app-ref {
+    background: var(--navy); color: #fff;
+    font-size: .62rem; font-weight: 700; letter-spacing: 1.2px;
+    padding: 4px 10px; border-radius: 6px; white-space: nowrap;
+  }
+  .app-name-role .an { font-weight: 600; font-size: .9rem; color: var(--text); }
+  .app-name-role .ar { font-size: .76rem; color: var(--muted); font-weight: 400; margin-top: 1px; }
+
+  .app-status { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .status-badge { font-size: .68rem; font-weight: 700; padding: 4px 10px; border-radius: 6px; letter-spacing: .3px; }
+  .status-badge.new         { background: #dde8ff; color: #003080; }
+  .status-badge.review      { background: #fdf0cc; color: #8a6000; }
+  .status-badge.shortlisted { background: #d0f0e4; color: #005c3a; }
+  .status-badge.rejected    { background: #ffe0de; color: #a02020; }
+
+  .app-card-body { display: none; padding: 0 20px 20px; }
+  .app-card-body.open { display: block; }
+
+  .field-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .field-block {
+    background: var(--paper); border: 1px solid var(--border);
+    border-radius: 8px; padding: 12px 14px;
+  }
+  .field-block .fb-label {
+    font-size: .62rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 1px; color: var(--muted); margin-bottom: 4px;
+  }
+  .field-block .fb-val { font-size: .86rem; font-weight: 600; color: var(--text); word-break: break-word; }
+
+  .publish-controls { background: #f0faf5; border-radius: 10px; padding: 16px 18px; margin-top: 14px; border: 1px solid rgba(0,105,74,.15); }
+  .publish-controls h5 {
+    font-size: .62rem; font-weight: 700; letter-spacing: 1.5px;
+    text-transform: uppercase; color: var(--green); margin-bottom: 12px;
+  }
+  .publish-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 8px; }
+  .publish-toggle {
+    display: flex; align-items: center; gap: 9px;
+    background: var(--surface); border-radius: 8px; padding: 9px 13px;
+    cursor: pointer; user-select: none; border: 1px solid var(--border);
+    transition: border-color .18s;
+  }
+  .publish-toggle:hover { border-color: var(--green); }
+  .toggle-switch {
+    width: 32px; height: 18px; background: var(--border); border-radius: 9px;
+    position: relative; flex-shrink: 0; transition: background .2s; cursor: pointer;
+  }
+  .toggle-switch::after {
+    content: ''; position: absolute;
+    width: 14px; height: 14px;
+    background: #fff; border-radius: 50%; top: 2px; left: 2px; transition: left .2s;
+    box-shadow: 0 1px 3px rgba(0,0,0,.2);
+  }
+  .toggle-switch.on { background: var(--green); }
+  .toggle-switch.on::after { left: 16px; }
+  .publish-toggle span { font-size: .76rem; font-weight: 500; color: var(--body); }
+
+  .admin-action-row { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+  .status-select {
+    border: 1.5px solid var(--border); border-radius: 8px; padding: 8px 12px;
+    font-family: var(--font-body);
+    font-size: .82rem; font-weight: 600; color: var(--text);
+    background: var(--surface); cursor: pointer; outline: none;
+  }
+  .status-select:focus { border-color: var(--blue); }
+
+  .admin-search { display: flex; gap: 10px; margin-bottom: 18px; }
+  .admin-search input {
+    flex: 1; border: 1.5px solid var(--border); border-radius: 8px; padding: 11px 16px;
+    font-family: var(--font-body);
+    font-size: .88rem; outline: none; transition: border .18s;
+    background: var(--surface);
+  }
+  .admin-search input:focus { border-color: var(--blue); }
+
+  /* Post builder */
+  .post-builder-form {
+    background: var(--surface); border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm); overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .pb-header {
+    background: linear-gradient(135deg, var(--green), #008f56);
+    color: #fff; padding: 18px 24px;
+  }
+  .pb-header h3 { font-family: var(--font-display); font-size: 1rem; font-weight: 700; }
+  .pb-header p { font-size: .78rem; opacity: .78; margin-top: 4px; font-weight: 300; }
+  .pb-body { padding: 24px; }
+  .pb-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .pb-row.full { grid-template-columns: 1fr; }
+
+  .post-list { margin-top: 22px; }
+  .post-admin-card {
+    background: var(--surface); border-radius: var(--radius);
+    box-shadow: var(--shadow-sm); padding: 16px 20px; margin-bottom: 10px;
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 12px; flex-wrap: wrap;
+    border: 1px solid var(--border);
+    transition: box-shadow .18s;
+  }
+  .post-admin-card:hover { box-shadow: var(--shadow); }
+
+  .pac-left .pac-ref { font-size: .62rem; font-weight: 700; color: var(--muted); letter-spacing: 1.2px; }
+  .pac-left .pac-title { font-weight: 600; margin-top: 3px; color: var(--text); }
+  .pac-left .pac-meta { font-size: .76rem; color: var(--muted); margin-top: 3px; }
+  .pac-right { display: flex; gap: 8px; align-items: center; }
+
+  .live-badge { font-size: .68rem; font-weight: 700; padding: 4px 10px; border-radius: 6px; letter-spacing: .3px; }
+  .live-badge.live  { background: #d0f0e4; color: #005c3a; }
+  .live-badge.draft { background: var(--mid); color: var(--muted); }
+
+  /* Notification */
+  .notification-banner {
+    position: fixed; top: 20px; right: 20px; z-index: 999;
+    background: var(--navy); color: #fff; padding: 14px 22px;
+    border-radius: 10px; box-shadow: 0 8px 32px rgba(0,0,0,.3);
+    font-size: .85rem; font-weight: 500;
+    transform: translateX(130%); transition: transform .28s cubic-bezier(.34,1.56,.64,1);
+    max-width: 320px; border: 1px solid rgba(255,255,255,.1);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .notification-banner::before {
+    content: '✓'; font-weight: 700; color: var(--gold);
+    font-size: .9rem; flex-shrink: 0;
+  }
+  .notification-banner.show { transform: translateX(0); }
+
+  /* ─────────────────────────────────────────
+     AD SLOTS
+  ───────────────────────────────────────── */
+  .ad-banner {
+    margin: 0 0 24px;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    position: relative;
+    cursor: pointer;
+    transition: transform .18s, box-shadow .18s;
+    border: 1px solid rgba(0,0,0,.08);
+  }
+  .ad-banner:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+
+  .ad-label {
+    position: absolute; top: 10px; right: 12px;
+    font-size: .58rem; font-weight: 700; letter-spacing: 1.2px;
+    text-transform: uppercase; background: rgba(0,0,0,.22);
+    color: rgba(255,255,255,.9); padding: 2px 8px; border-radius: 5px;
+  }
+
+  .ad-banner-inner { display: flex; align-items: center; gap: 0; min-height: 100px; }
+  .ad-color-bar { width: 6px; align-self: stretch; flex-shrink: 0; }
+  .ad-content { flex: 1; padding: 20px 24px; }
+  .ad-content .ad-tagline {
+    font-size: .62rem; font-weight: 700; letter-spacing: 2px;
+    text-transform: uppercase; opacity: .65; margin-bottom: 6px;
+  }
+  .ad-content .ad-headline {
+    font-family: var(--font-display);
+    font-size: 1.1rem; font-weight: 700; line-height: 1.25; margin-bottom: 6px;
+  }
+  .ad-content .ad-body { font-size: .82rem; line-height: 1.55; opacity: .82; }
+  .ad-content .ad-cta {
+    display: inline-block; margin-top: 12px;
+    font-size: .76rem; font-weight: 700; padding: 7px 16px;
+    border-radius: 7px; background: rgba(255,255,255,.15);
+    text-decoration: none; letter-spacing: .3px;
+    border: 1px solid rgba(255,255,255,.2);
+    transition: background .18s;
+  }
+  .ad-content .ad-cta:hover { background: rgba(255,255,255,.25); }
+
+  .ad-logo-area {
+    flex-shrink: 0; width: 100px; display: flex; align-items: center;
+    justify-content: center; padding: 16px;
+  }
+  .ad-finger-icon {
+    width: 60px; height: 60px;
+    filter: drop-shadow(0 3px 6px rgba(0,0,0,.6)) drop-shadow(0 0 2px rgba(255,255,255,.15));
+  }
+
+  .ad-inline-card {
+    background: var(--surface); border-radius: var(--radius);
+    box-shadow: var(--shadow-sm); overflow: hidden;
+    cursor: pointer; position: relative;
+    border: 1.5px solid var(--border);
+    transition: transform .18s, box-shadow .18s;
+  }
+  .ad-inline-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+  .ad-inline-card .ad-ic-top { padding: 16px 18px 12px; }
+  .ad-inline-card .ad-ic-headline {
+    font-family: var(--font-display);
+    font-size: .98rem; font-weight: 700; margin-bottom: 5px;
+  }
+  .ad-inline-card .ad-ic-body { font-size: .8rem; color: var(--muted); line-height: 1.5; }
+  .ad-inline-card .ad-ic-footer {
+    padding: 10px 18px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: .72rem; font-weight: 600;
+  }
+
+  /* ─────────────────────────────────────────
+     FOOTER
+  ───────────────────────────────────────── */
+  .site-footer {
+    background: var(--navy);
+    color: rgba(255,255,255,.65);
+    padding: 40px 32px 28px; margin-top: 60px;
+    border-top: 4px solid var(--gold);
+  }
+  .footer-inner {
+    max-width: 1100px; margin: 0 auto;
+    display: flex; justify-content: space-between; align-items: flex-start;
+    flex-wrap: wrap; gap: 24px; margin-bottom: 28px;
+  }
+  .footer-brand .logo-text h1 { font-size: 1.1rem; color: #fff; }
+  .footer-brand .logo-text p { opacity: .45; }
+  .site-footer .footer-links {
+    display: flex; gap: 24px; flex-wrap: wrap;
+    font-size: .82rem; font-weight: 500;
+  }
+  .site-footer .footer-links a {
+    color: rgba(255,255,255,.6); text-decoration: none;
+    transition: color .18s; cursor: pointer;
+  }
+  .site-footer .footer-links a:hover { color: var(--gold); }
+  .site-footer .footer-copy {
+    font-size: .7rem; opacity: .35; letter-spacing: .5px;
+    border-top: 1px solid rgba(255,255,255,.08);
+    padding-top: 20px; max-width: 1100px; margin: 0 auto;
+    text-align: center;
+  }
+
+  /* ─────────────────────────────────────────
+     RESPONSIVE
+  ───────────────────────────────────────── */
+  @media (max-width: 700px) {
+    header { padding: 14px 18px; }
+    .hero-inner { padding: 40px 20px 36px; }
+    .board-hero::after { display: none; }
+    .board-content { padding: 24px 18px 48px; }
+    .form-row, .pb-row { grid-template-columns: 1fr; }
+    .form-row.three { grid-template-columns: 1fr 1fr; }
+    .form-section, .form-actions { padding-left: 18px; padding-right: 18px; }
+    .detail-grid { grid-template-columns: 1fr; }
+    .card-footer { flex-direction: column; align-items: stretch; gap: 10px; }
+    .card-footer > div { justify-content: space-between; }
+    .stats-bar { flex-direction: row; max-width: 100%; }
+    .stat-pill { padding: 12px 14px; }
+    .site-footer { padding: 32px 18px 20px; }
+    .footer-inner { flex-direction: column; align-items: center; text-align: center; }
+    .site-footer .footer-links { justify-content: center; }
+    .admin-view { padding: 24px 16px 60px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="flag-stripe">
+  <span></span><span></span><span></span><span></span><span></span><span></span>
+</div>
+
+<header>
+  <div class="logo-area">
+    <div class="logo-badge">WR</div>
+    <div class="logo-text">
+      <h1>WorkReady SA</h1>
+      <p>Opportunities for every South African</p>
+    </div>
+  </div>
+  <div class="header-btns">
+    <button class="btn btn-gold" onclick="showView('board')">🔎 Browse Posts</button>
+    <button class="btn btn-outline" onclick="showView('admin')">🔐 Admin</button>
+  </div>
+</header>
+
+<!-- ═══════════════════════════════ BOARD VIEW ═══════════════════════════════ -->
+<div id="view-board" class="view active">
+  <div class="board-hero">
+    <div class="hero-inner">
+      <div class="hero-eyebrow">South Africa's Job Board</div>
+      <h2>Your next opportunity<br>starts <em>here.</em></h2>
+      <p class="hero-sub">No degree required. No experience always needed. Just motivated people ready to work — and real employers ready to hire.</p>
+      <div class="search-bar">
+        <input type="text" id="boardSearch" placeholder="Search by job title, location, or ref number…" oninput="filterPosts()">
+        <button onclick="filterPosts()">Search</button>
+      </div>
+      <div class="hero-illustration">
+        <div class="hi-item"><span class="hi-emoji">🚚</span><span class="hi-label">Driving</span></div>
+        <div class="hi-item"><span class="hi-emoji">🏗️</span><span class="hi-label">Construction</span></div>
+        <div class="hi-item"><span class="hi-emoji">🧑‍🍳</span><span class="hi-label">Hospitality</span></div>
+        <div class="hi-item"><span class="hi-emoji">🧹</span><span class="hi-label">Cleaning</span></div>
+        <div class="hi-item"><span class="hi-emoji">🛍️</span><span class="hi-label">Retail</span></div>
+        <div class="hi-item"><span class="hi-emoji">🔧</span><span class="hi-label">Trades</span></div>
+      </div>
+      <div class="stats-bar" id="statsBar"></div>
+    </div>
+  </div>
+  <div class="board-content">
+    <!-- TOP BANNER AD SLOT -->
+    <div id="adBannerSlot"></div>
+
+    <!-- FEATURED JOBS -->
+    <div id="featuredSection" style="display:none; margin-bottom:28px;">
+      <div class="section-label">⭐ Featured Opportunities</div>
+      <div class="post-grid" id="featuredGrid"></div>
+    </div>
+
+    <div class="section-label" id="boardCount">All open opportunities</div>
+    <div class="post-grid" id="postGrid">
+      <!-- Posts rendered here -->
+    </div>
+
+    <!-- INLINE AD SLOT (shown between posts) -->
+    <div id="adInlineSlot" style="margin-top:20px;"></div>
+
+    <div class="empty-state" id="boardEmpty" style="display:none">
+      <div class="es-icon" id="boardEmptyIcon">🚀</div>
+      <p id="boardEmptyText">New opportunities are posted regularly — check back soon.</p>
+    </div>
+
+    <!-- FLOATING NOTIFICATIONS BUTTON -->
+    <button id="notif-fab" onclick="openNotifPrefsModal()" title="Manage my notification preferences"
+      style="position:fixed;bottom:28px;right:28px;z-index:60;
+             width:56px;height:56px;border-radius:50%;border:none;cursor:pointer;
+             background:linear-gradient(135deg,#4338ca,#6d28d9);
+             color:#fff;font-size:1.3rem;
+             box-shadow:0 4px 20px rgba(67,56,202,.45),0 2px 8px rgba(0,0,0,.2);
+             transition:transform .18s,box-shadow .18s;display:flex;align-items:center;justify-content:center;"
+      onmouseover="this.style.transform='scale(1.08)';this.style.boxShadow='0 6px 28px rgba(67,56,202,.55)'"
+      onmouseout="this.style.transform='scale(1)';this.style.boxShadow='0 4px 20px rgba(67,56,202,.45)'">
+      🔔
+      <span id="notif-fab-dot" style="display:none;position:absolute;top:10px;right:10px;
+        width:10px;height:10px;background:#ef4444;border-radius:50%;border:2px solid #fff;"></span>
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ APPLY VIEW ═══════════════════════════════ -->
+<div id="view-apply" class="view">
+  <div class="form-view">
+    <div class="form-card">
+      <div class="form-hero">
+        <h2>Your WorkReady Application</h2>
+        <p>Fill in your details honestly. Your contact information stays private — only the fields we choose to show will appear in your post.</p>
+        <div class="form-progress" id="formProgress">
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+      </div>
+
+      <div id="onboardingForm">
+
+        <!-- JOB REFERENCE BANNER -->
+        <div style="background:linear-gradient(90deg,var(--blue) 0%,#003db5 100%); padding:16px 28px; display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
+          <div style="flex:1; min-width:200px;">
+            <div style="font-size:.7rem; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--gold); margin-bottom:4px;">Job Reference Number</div>
+            <div style="font-size:.8rem; color:rgba(255,255,255,.8); line-height:1.4;">This is automatically filled when you apply from a post. If applying generally, you may leave it blank.</div>
+          </div>
+          <div style="flex:0 0 auto; min-width:200px;">
+          <input type="text" id="jobRef"
+              placeholder="e.g. JOB-294731 or SEEK-294731"
+              style="width:100%; border:2px solid var(--gold); border-radius:8px; padding:11px 14px;
+                     font-size:.95rem; font-weight:700; color:var(--blue); letter-spacing:1px;
+                     background:var(--surface); outline:none; text-transform:uppercase;"
+              oninput="this.value=this.value.toUpperCase()">
+          </div>
+        </div>
+
+        <!-- SECTION 1: Personal -->
+        <div class="form-section">
+          <div class="form-section-title">Personal Details</div>
+          <div class="form-row">
+            <div class="field" id="f-firstName">
+              <label>First Name <span class="req">*</span></label>
+              <input type="text" id="firstName" placeholder="e.g. Sipho">
+              <div class="err-msg"></div>
+            </div>
+            <div class="field" id="f-lastName">
+              <label>Last Name <span class="req">*</span></label>
+              <input type="text" id="lastName" placeholder="e.g. Dlamini">
+              <div class="err-msg"></div>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field" id="f-dob">
+              <label>Date of Birth <span class="req">*</span></label>
+              <input type="date" id="dob">
+              <div class="err-msg"></div>
+            </div>
+            <div class="field" id="f-gender">
+              <label>Gender <span class="req">*</span></label>
+              <select id="gender">
+                <option value="">Select…</option>
+                <option>Male</option>
+                <option>Female</option>
+                <option>Non-binary</option>
+                <option>Prefer not to say</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field" id="f-idNumber">
+              <label>SA ID Number <span class="req">*</span></label>
+              <input type="text" id="idNumber" placeholder="13-digit ID number" maxlength="13">
+              <div class="hint">Used for verification only. Never published.</div>
+              <div class="err-msg"></div>
+            </div>
+            <div class="field" id="f-nationality">
+              <label>Nationality</label>
+              <select id="nationality">
+                <option value="">Select…</option>
+                <option>South African</option>
+                <option>Zimbabwean</option>
+                <option>Mozambican</option>
+                <option>Malawian</option>
+                <option>Lesotho</option>
+                <option>Swazi</option>
+                <option>Other</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 2: Contact -->
+        <div class="form-section">
+          <div class="form-section-title">Contact Details (Private)</div>
+          <div class="form-row">
+            <div class="field" id="f-phone">
+              <label>Cell Number <span class="req">*</span></label>
+              <input type="tel" id="phone" placeholder="e.g. 082 123 4567">
+              <div class="hint">Never shown publicly. Admin uses for contact.</div>
+              <div class="err-msg"></div>
+            </div>
+            <div class="field" id="f-altPhone">
+              <label>Alternative Number</label>
+              <input type="tel" id="altPhone" placeholder="Optional">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field" id="f-email">
+              <label>Email Address</label>
+              <input type="email" id="email" placeholder="e.g. sipho@gmail.com">
+              <div class="hint">Optional. Never published.</div>
+            </div>
+            <div class="field" id="f-whatsapp">
+              <label>WhatsApp Number</label>
+              <input type="tel" id="whatsapp" placeholder="Same as cell? Leave blank">
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 3: Location -->
+        <div class="form-section">
+          <div class="form-section-title">Location</div>
+          <div class="form-row">
+            <div class="field" id="f-province">
+              <label>Province <span class="req">*</span></label>
+              <select id="province">
+                <option value="">Select…</option>
+                <option>Eastern Cape</option>
+                <option>Free State</option>
+                <option>Gauteng</option>
+                <option>KwaZulu-Natal</option>
+                <option>Limpopo</option>
+                <option>Mpumalanga</option>
+                <option>Northern Cape</option>
+                <option>North West</option>
+                <option>Western Cape</option>
+              </select>
+              <div class="err-msg"></div>
+            </div>
+            <div class="field" id="f-city">
+              <label>City / Town <span class="req">*</span></label>
+              <input type="text" id="city" placeholder="e.g. Durban, Soweto, Cape Town">
+              <div class="err-msg"></div>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field" id="f-area">
+              <label>Suburb / Area</label>
+              <input type="text" id="area" placeholder="e.g. Umlazi, Mitchell's Plain">
+            </div>
+            <div class="field" id="f-transport">
+              <label>Own Transport?</label>
+              <select id="transport">
+                <option value="">Select…</option>
+                <option>Yes – own car</option>
+                <option>Yes – motorbike</option>
+                <option>No – use public transport</option>
+                <option>No – need transport assistance</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row full">
+            <div class="field" id="f-relocate">
+              <label>Willing to Relocate?</label>
+              <div class="radio-group">
+                <label class="radio-item"><input type="radio" name="relocate" value="Yes"> <span>Yes, anywhere</span></label>
+                <label class="radio-item"><input type="radio" name="relocate" value="Within province"> <span>Within province</span></label>
+                <label class="radio-item"><input type="radio" name="relocate" value="No"> <span>No</span></label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 4: Work Profile -->
+        <div class="form-section">
+          <div class="form-section-title">Work Profile</div>
+          <div class="form-row">
+            <div class="field" id="f-jobTitle">
+              <label>Job / Role You're Looking For <span class="req">*</span></label>
+              <input type="text" id="jobTitle" placeholder="e.g. Cashier, Cleaner, Security Guard">
+              <div class="err-msg"></div>
+            </div>
+            <div class="field" id="f-industry">
+              <label>Preferred Industry <span class="req">*</span></label>
+              <select id="industry">
+                <option value="">Select…</option>
+                <option>Retail / Sales</option>
+                <option>Cleaning / Hygiene</option>
+                <option>Security</option>
+                <option>Construction / Labour</option>
+                <option>Domestic / Household</option>
+                <option>Food & Beverage</option>
+                <option>Warehousing / Logistics</option>
+                <option>Gardening / Landscaping</option>
+                <option>Driving / Delivery</option>
+                <option>Administration</option>
+                <option>Care Work / Elder Care</option>
+                <option>Childcare</option>
+                <option>Manufacturing</option>
+                <option>Other</option>
+              </select>
+              <div class="err-msg"></div>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field" id="f-employmentType">
+              <label>Employment Type Preferred</label>
+              <select id="employmentType">
+                <option value="">Select…</option>
+                <option>Full-time</option>
+                <option>Part-time</option>
+                <option>Casual / Temp</option>
+                <option>Contract</option>
+                <option>Any</option>
+              </select>
+            </div>
+            <div class="field" id="f-availability">
+              <label>When Can You Start? <span class="req">*</span></label>
+              <select id="availability">
+                <option value="">Select…</option>
+                <option>Immediately</option>
+                <option>Within 1 week</option>
+                <option>Within 2 weeks</option>
+                <option>Within 1 month</option>
+                <option>Negotiable</option>
+              </select>
+              <div class="err-msg"></div>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field" id="f-expectedSalary">
+              <label>Expected Salary (ZAR/month)</label>
+              <input type="text" id="expectedSalary" placeholder="e.g. R4 500 – R6 000">
+            </div>
+            <div class="field" id="f-experience">
+              <label>Years of Work Experience</label>
+              <select id="experience">
+                <option value="">Select…</option>
+                <option>No experience</option>
+                <option>Less than 1 year</option>
+                <option>1–2 years</option>
+                <option>3–5 years</option>
+                <option>5+ years</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row full">
+            <div class="field" id="f-skills">
+              <label>Key Skills &amp; Strengths</label>
+              <textarea id="skills" placeholder="e.g. Hard worker, honest, good with customers, can lift heavy goods, basic computer skills…"></textarea>
+              <div class="hint">Write in your own words — no need to use formal language.</div>
+            </div>
+          </div>
+          <div class="form-row full">
+            <div class="field" id="f-previousWork">
+              <label>Previous Work Experience</label>
+              <textarea id="previousWork" placeholder="List any jobs you've had before, even informal work (e.g. domestic worker for 3 years, selling at a tuck shop, helping on a farm)…"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 5: Education & Documents -->
+        <div class="form-section">
+          <div class="form-section-title">Education &amp; Documents</div>
+          <div class="form-row">
+            <div class="field" id="f-highestGrade">
+              <label>Highest Grade Passed</label>
+              <select id="highestGrade">
+                <option value="">Select…</option>
+                <option>Grade 4 or lower</option>
+                <option>Grade 5</option>
+                <option>Grade 6</option>
+                <option>Grade 7</option>
+                <option>Grade 8</option>
+                <option>Grade 9</option>
+                <option>Grade 10</option>
+                <option>Grade 11</option>
+                <option>Grade 12 / Matric</option>
+                <option>No formal schooling</option>
+              </select>
+            </div>
+            <div class="field" id="f-languages">
+              <label>Languages Spoken</label>
+              <input type="text" id="languages" placeholder="e.g. Zulu, English, Xhosa">
+            </div>
+          </div>
+          <div class="form-row full">
+            <div class="field">
+              <label>Documents Available</label>
+              <div class="checkbox-group">
+                <label class="checkbox-item"><input type="checkbox" id="doc-id"> <span>SA ID / ID Book / Smart Card</span></label>
+                <label class="checkbox-item"><input type="checkbox" id="doc-passport"> <span>Passport</span></label>
+                <label class="checkbox-item"><input type="checkbox" id="doc-permit"> <span>Work Permit / Asylum Permit</span></label>
+                <label class="checkbox-item"><input type="checkbox" id="doc-license"> <span>Driver's License</span></label>
+                <label class="checkbox-item"><input type="checkbox" id="doc-police"> <span>Police Clearance Certificate</span></label>
+                <label class="checkbox-item"><input type="checkbox" id="doc-bankaccount"> <span>Bank Account</span></label>
+              </div>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field" id="f-licenseCode">
+              <label>Driver's License Code (if any)</label>
+              <select id="licenseCode">
+                <option value="">Not applicable</option>
+                <option>Code 8 (Light motor)</option>
+                <option>Code 10 (Heavy motor)</option>
+                <option>Code 14 (Articulated)</option>
+                <option>Motorcycle</option>
+              </select>
+            </div>
+            <div class="field" id="f-criminalRecord">
+              <label>Criminal Record?</label>
+              <select id="criminalRecord">
+                <option value="">Prefer not to say</option>
+                <option>No</option>
+                <option>Yes – minor</option>
+                <option>Yes – serious</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 6: About You -->
+        <div class="form-section">
+          <div class="form-section-title">About You</div>
+          <div class="form-row full">
+            <div class="field" id="f-aboutMe">
+              <label>Tell us about yourself <span class="req">*</span></label>
+              <textarea id="aboutMe" style="min-height:110px" placeholder="Write a short introduction. Why should an employer choose you? What makes you a good worker? You can write in any language."></textarea>
+              <div class="hint">This may be included in your public post.</div>
+              <div class="err-msg"></div>
+            </div>
+          </div>
+          <div class="form-row full">
+            <div class="field" id="f-extraInfo">
+              <label>Anything else you want employers to know?</label>
+              <textarea id="extraInfo" placeholder="Any special circumstances, physical limitations, preferred working hours, etc."></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 7: Notification Preferences -->
+        <div class="form-section" id="notif-prefs-section">
+          <div class="form-section-title">
+            🔔 Notification Preferences
+            <span style="font-size:.72rem;font-weight:500;color:var(--muted);margin-left:8px;text-transform:none;letter-spacing:0;">Choose what alerts you want to receive</span>
+          </div>
+
+          <div style="background:#f5f3ff;border:1.5px solid #c4b5fd;border-radius:10px;padding:14px 16px;margin-bottom:18px;font-size:.82rem;color:#4c1d95;line-height:1.6;">
+            🔕 We only send notifications you ask for. You can update these at any time using the <strong>My Notifications</strong> button on the job board.
+          </div>
+
+          <!-- Master toggle -->
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;background:var(--surface);border:1.5px solid var(--border);border-radius:10px;padding:13px 16px;">
+            <div>
+              <div style="font-weight:700;font-size:.88rem;color:var(--text);">Enable push notifications</div>
+              <div style="font-size:.75rem;color:var(--muted);margin-top:2px;">Get alerts for new jobs and updates on your phone</div>
+            </div>
+            <div class="toggle-switch" id="notif-master-toggle" onclick="npToggleMaster()" style="cursor:pointer;flex-shrink:0;"></div>
+          </div>
+
+          <!-- Category grid — rendered by JS -->
+          <div id="notif-cat-grid" style="display:none;">
+            <div style="font-size:.7rem;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin-bottom:12px;">Topics to follow</div>
+            <div id="notif-cats-container" style="display:flex;flex-direction:column;gap:12px;"></div>
+
+            <!-- Frequency -->
+            <div style="margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+              <div class="field">
+                <label>Notification frequency</label>
+                <select id="notif-frequency">
+                  <option value="instant">Instant — as they happen</option>
+                  <option value="daily">Daily digest (9 AM)</option>
+                  <option value="weekly">Weekly summary (Mondays)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Preferred contact for alerts</label>
+                <select id="notif-channel">
+                  <option value="push">Push notification (app)</option>
+                  <option value="whatsapp">WhatsApp</option>
+                  <option value="sms">SMS</option>
+                  <option value="email">Email</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Urgent toggle -->
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;background:#fff8f0;border:1px solid #fde68a;border-radius:9px;padding:11px 14px;">
+              <div>
+                <div style="font-weight:700;font-size:.83rem;color:#92400e;">🚨 Urgent job alerts</div>
+                <div style="font-size:.73rem;color:#b45309;margin-top:2px;">Always notify me immediately about urgent vacancies, regardless of frequency setting</div>
+              </div>
+              <div class="toggle-switch" id="notif-urgent-toggle" onclick="npToggleUrgent()" style="cursor:pointer;flex-shrink:0;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <div class="notice" style="color:var(--muted);">🔒 Your name, phone, ID number and email are kept private. Only fields approved by our team will appear publicly.</div>
+          <button class="btn btn-green" onclick="submitApplication()" style="padding:12px 28px; font-size:.95rem;">
+            Submit Application →
+          </button>
+        </div>
+      </div>
+
+      <!-- SUCCESS STATE -->
+      <div class="submit-success" id="submitSuccess">
+        <div class="success-icon">🎉</div>
+        <h3 style="font-size:1.3rem; font-weight:800; margin-bottom:8px;">Application Submitted!</h3>
+        <p style="color:var(--muted); font-size:.9rem; margin-bottom:4px;">Your profile is under review. Please save your reference number.</p>
+        <div class="ref-box">
+          <div class="ref-label">Your Reference Number</div>
+          <div class="ref-code" id="successRef">WR-000000</div>
+        </div>
+        <p style="font-size:.82rem; color:var(--muted); margin-top:10px; max-width:380px; margin-inline:auto;">
+          Use this number to follow up with us. An admin will review your application and publish your profile once approved.
+        </p>
+        <button class="btn btn-green" style="margin-top:20px;" onclick="showView('board')">Browse Open Positions →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ ADMIN VIEW ═══════════════════════════════ -->
+<div id="view-admin" class="view">
+
+  <!-- PIN GATE -->
+  <div id="pinGate" class="pin-gate">
+    <div class="pin-gate-top">
+      <div style="font-size:2rem;margin-bottom:6px">🔐</div>
+      <h3>Admin Terminal</h3>
+      <p>WorkReady SA — Authorised access only</p>
+    </div>
+    <div class="pin-gate-body">
+      <div class="pin-dots" id="pinDots">
+        <div class="pin-dot" id="pd0"></div>
+        <div class="pin-dot" id="pd1"></div>
+        <div class="pin-dot" id="pd2"></div>
+        <div class="pin-dot" id="pd3"></div>
+      </div>
+      <div class="pin-pad">
+        <button class="pin-key" onclick="pinPress(1)">1</button>
+        <button class="pin-key" onclick="pinPress(2)">2</button>
+        <button class="pin-key" onclick="pinPress(3)">3</button>
+        <button class="pin-key" onclick="pinPress(4)">4</button>
+        <button class="pin-key" onclick="pinPress(5)">5</button>
+        <button class="pin-key" onclick="pinPress(6)">6</button>
+        <button class="pin-key" onclick="pinPress(7)">7</button>
+        <button class="pin-key" onclick="pinPress(8)">8</button>
+        <button class="pin-key" onclick="pinPress(9)">9</button>
+        <button class="pin-key" onclick="pinPress(0)" style="grid-column:2">0</button>
+        <button class="pin-key del" onclick="pinDel()">⌫</button>
+      </div>
+      <div class="pin-error" id="pinError"></div>
+    </div>
+  </div>
+
+  <!-- ADMIN CONTENT -->
+  <div id="adminContent" style="display:none">
+    <div class="admin-view">
+      <div class="admin-header-bar">
+        <div>
+          <h2>🛠 Admin Terminal — WorkReady SA</h2>
+          <div style="font-size:.78rem;color:var(--muted);margin-top:2px;font-weight:500">Manage applications and job posts</div>
+        </div>
+        <button class="btn btn-red" onclick="adminLogout()">Log Out</button>
+      </div>
+
+      <div class="admin-tabs">
+        <button class="admin-tab active" onclick="switchAdminTab('applications')">📋 Applications</button>
+        <button class="admin-tab" onclick="switchAdminTab('posts')">📢 Job Posts</button>
+        <button class="admin-tab" onclick="switchAdminTab('create')">➕ Create Post</button>
+        <button class="admin-tab" onclick="switchAdminTab('ads')">📣 Adverts</button>
+        <button class="admin-tab" onclick="switchAdminTab('pushnotify')">🔔 Push Notifications</button>
+        <button class="admin-tab" onclick="switchAdminTab('settings')">⚙️ Settings</button>
+      </div>
+
+      <!-- APPLICATIONS PANEL -->
+      <div id="panel-applications" class="admin-panel active">
+        <div class="admin-search">
+          <input type="text" id="adminSearch" placeholder="Search by reference, name, job title, city, province…" oninput="renderApplications()">
+          <select id="statusFilter" onchange="renderApplications()" style="border:1.5px solid var(--border); border-radius:8px; padding:10px 12px; font-size:.85rem; cursor:pointer;">
+            <option value="">All Statuses</option>
+            <option value="new">New</option>
+            <option value="review">Under Review</option>
+            <option value="shortlisted">Shortlisted</option>
+            <option value="rejected">Rejected</option>
+          </select>
+        </div>
+        <div id="applicationsList"></div>
+      </div>
+
+      <!-- POSTS PANEL -->
+      <div id="panel-posts" class="admin-panel">
+        <div id="postAdminList"></div>
+      </div>
+
+      <!-- CREATE POST PANEL -->
+      <div id="panel-create" class="admin-panel">
+        <div class="post-builder-form">
+          <div class="pb-header">
+            <h3>Create New Job Post</h3>
+            <p>Add an opportunity that seekers will see on the board</p>
+          </div>
+          <div class="pb-body">
+            <div class="pb-row">
+              <div class="field">
+                <label>Job Title <span class="req">*</span></label>
+                <input type="text" id="pb-title" placeholder="e.g. General Worker, Cashier">
+              </div>
+              <div class="field">
+                <label>Employer / Company Name</label>
+                <input type="text" id="pb-employer" placeholder="e.g. ABC Supermarket (optional)">
+              </div>
+            </div>
+            <div class="pb-row">
+              <div class="field">
+                <label>Location</label>
+                <input type="text" id="pb-location" placeholder="e.g. Durban, KZN">
+              </div>
+              <div class="field">
+                <label>Employment Type</label>
+                <select id="pb-type">
+                  <option>Full-time</option><option>Part-time</option>
+                  <option>Casual / Temp</option><option>Contract</option>
+                </select>
+              </div>
+            </div>
+            <div class="pb-row">
+              <div class="field">
+                <label>Salary Range (ZAR)</label>
+                <input type="text" id="pb-salary" placeholder="e.g. R4 000 – R6 000/month">
+              </div>
+              <div class="field">
+                <label>Start Date</label>
+                <input type="date" id="pb-startDate">
+              </div>
+            </div>
+            <div class="pb-row full">
+              <div class="field">
+                <label>Job Description <span class="req">*</span></label>
+                <textarea id="pb-desc" style="min-height:100px" placeholder="What will the person be doing day to day? Requirements, duties, hours…"></textarea>
+              </div>
+            </div>
+            <div class="pb-row full">
+              <div class="field">
+                <label>Requirements / Who Should Apply</label>
+                <textarea id="pb-reqs" style="min-height:80px" placeholder="e.g. Must be physically fit, willing to work weekends, basic reading and writing…"></textarea>
+              </div>
+            </div>
+            <div class="pb-row">
+              <div class="field">
+                <label>Post Type</label>
+                <select id="pb-urgency">
+                  <option value="standard">Standard</option>
+                  <option value="urgent">Urgent</option>
+                  <option value="training">Training / Learnership</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Expiry Date</label>
+                <input type="date" id="pb-expiry">
+              </div>
+            </div>
+            <div style="margin-top:6px">
+              <button class="btn btn-green" onclick="createPost()" style="padding:12px 24px;">Publish Job Post →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ADS PANEL -->
+      <div id="panel-ads" class="admin-panel">
+        <div class="post-builder-form" style="margin-bottom:24px;">
+          <div class="pb-header" style="background:var(--red);">
+            <h3>📣 Create Advertisement</h3>
+            <p>Ads appear on the job board — banner at the top, inline cards between posts</p>
+          </div>
+          <div class="pb-body">
+            <div class="pb-row">
+              <div class="field">
+                <label>Business / Advertiser Name <span class="req">*</span></label>
+                <input type="text" id="ad-business" placeholder="e.g. KFC Richards Bay, Vodacom">
+              </div>
+              <div class="field">
+                <label>Tagline (small text above headline)</label>
+                <input type="text" id="ad-tagline" placeholder="e.g. NOW HIRING · SPECIAL OFFER">
+              </div>
+            </div>
+            <div class="pb-row full">
+              <div class="field">
+                <label>Headline <span class="req">*</span></label>
+                <input type="text" id="ad-headline" placeholder="e.g. Join our team — walk-ins welcome every Monday!">
+              </div>
+            </div>
+            <div class="pb-row full">
+              <div class="field">
+                <label>Body Text</label>
+                <textarea id="ad-body" style="min-height:70px" placeholder="More detail about the offer, promotion, or message…"></textarea>
+              </div>
+            </div>
+            <div class="pb-row">
+              <div class="field">
+                <label>Call to Action Text</label>
+                <input type="text" id="ad-cta" placeholder="e.g. Visit us today, Call now, Apply in store">
+              </div>
+              <div class="field">
+                <label>Link / Phone (optional)</label>
+                <input type="text" id="ad-link" placeholder="e.g. https://… or 031 123 4567">
+              </div>
+            </div>
+            <div class="pb-row">
+              <div class="field">
+                <label>Ad Colour Scheme</label>
+                <select id="ad-color">
+                  <option value="blue">Deep Blue</option>
+                  <option value="green">Forest Green</option>
+                  <option value="red">Bold Red</option>
+                  <option value="gold">Rich Gold</option>
+                  <option value="dark">Charcoal</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Placement</label>
+                <select id="ad-placement">
+                  <option value="banner">Top Banner (full width)</option>
+                  <option value="inline">Inline Card (between posts)</option>
+                  <option value="both">Both</option>
+                </select>
+              </div>
+            </div>
+            <div class="pb-row">
+              <div class="field">
+                <label>Emoji / Icon (optional)</label>
+                <input type="text" id="ad-emoji" placeholder="e.g. 🍔 🏪 📱" maxlength="4">
+              </div>
+              <div class="field">
+                <label>Expiry Date</label>
+                <input type="date" id="ad-expiry">
+              </div>
+            </div>
+            <div style="margin-top:6px">
+              <button class="btn btn-red" onclick="createAd()" style="padding:12px 24px;">Publish Advertisement →</button>
+            </div>
+          </div>
+        </div>
+        <div class="section-label" style="margin-bottom:12px">Live &amp; Draft Ads</div>
+        <div id="adAdminList"></div>
+      </div>
+
+      <!-- PUSH NOTIFICATIONS PANEL -->
+      <div id="panel-pushnotify" class="admin-panel">
+
+        <!-- Two-column layout: Compose left, Scheduled right -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start;">
+
+          <!-- LEFT: Compose -->
+          <div>
+            <!-- Compose card -->
+            <div class="post-builder-form" style="margin-bottom:20px;">
+              <div class="pb-header" style="background:linear-gradient(135deg,#4338ca,#6d28d9);">
+                <h3>🔔 Compose Notification</h3>
+                <p>Send a push notification to subscribers on this topic</p>
+              </div>
+              <div class="pb-body">
+
+                <!-- Category -->
+                <div class="pb-row">
+                  <div class="field">
+                    <label>Category <span class="req">*</span></label>
+                    <select id="pn-category" onchange="pnUpdateSubcats()">
+                      <option value="">— Choose category —</option>
+                      <option value="jobs">💼 Jobs &amp; Opportunities</option>
+                      <option value="training">🎓 Training &amp; Learnerships</option>
+                      <option value="news">📰 News &amp; Updates</option>
+                      <option value="events">📅 Events &amp; Career Days</option>
+                      <option value="urgent">🚨 Urgent Alerts</option>
+                      <option value="announcements">📢 General Announcements</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label>Sub-category</label>
+                    <select id="pn-subcat">
+                      <option value="">— Select category first —</option>
+                    </select>
+                  </div>
+                </div>
+
+                <!-- Title & Body -->
+                <div class="pb-row full">
+                  <div class="field">
+                    <label>Notification Title <span class="req">*</span></label>
+                    <input type="text" id="pn-title" placeholder="e.g. New Jobs in Richards Bay!" maxlength="65">
+                    <div style="font-size:.68rem;color:var(--muted);margin-top:3px" id="pn-title-count">0 / 65</div>
+                  </div>
+                </div>
+                <div class="pb-row full">
+                  <div class="field">
+                    <label>Message Body <span class="req">*</span></label>
+                    <textarea id="pn-body" style="min-height:90px" placeholder="Your message here — keep it clear and actionable…" maxlength="240"></textarea>
+                    <div style="font-size:.68rem;color:var(--muted);margin-top:3px" id="pn-body-count">0 / 240</div>
+                  </div>
+                </div>
+
+                <!-- Link -->
+                <div class="pb-row full">
+                  <div class="field">
+                    <label>Tap-through URL (optional)</label>
+                    <input type="text" id="pn-link" placeholder="https://workreadysa.co.za or leave blank">
+                  </div>
+                </div>
+
+                <!-- Document attachment via Cloudinary -->
+                <div style="background:var(--paper);border:1.5px dashed var(--border);border-radius:10px;padding:16px 18px;margin-bottom:16px;">
+                  <div style="font-size:.72rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#6d28d9;margin-bottom:10px;">📎 Document Attachment (Cloudinary)</div>
+                  <div class="pb-row" style="margin-bottom:10px;">
+                    <div class="field">
+                      <label>Cloudinary Cloud Name</label>
+                      <input type="text" id="pn-cloud-name" placeholder="e.g. mycloud" oninput="pnSaveCloudinarySettings()">
+                    </div>
+                    <div class="field">
+                      <label>Upload Preset (unsigned)</label>
+                      <input type="text" id="pn-cloud-preset" placeholder="e.g. workready_docs" oninput="pnSaveCloudinarySettings()">
+                    </div>
+                  </div>
+                  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+                    <label id="pn-file-label" style="display:inline-flex;align-items:center;gap:8px;padding:9px 18px;background:var(--surface);border:1.5px solid var(--border);border-radius:8px;cursor:pointer;font-size:.82rem;font-weight:600;color:var(--body);transition:border-color .18s;" onmouseover="this.style.borderColor='#6d28d9'" onmouseout="this.style.borderColor='var(--border)'">
+                      📄 Choose File
+                      <input type="file" id="pn-file" style="display:none" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.xlsx,.xls" onchange="pnFileSelected(this)">
+                    </label>
+                    <span id="pn-file-name" style="font-size:.8rem;color:var(--muted);font-style:italic;">No file chosen</span>
+                    <button class="btn" style="background:#6d28d9;color:#fff;font-size:.78rem;" onclick="pnUploadToCloudinary()" id="pn-upload-btn" disabled>⬆ Upload</button>
+                  </div>
+                  <div id="pn-upload-progress" style="margin-top:10px;display:none;">
+                    <div style="height:6px;background:var(--mid);border-radius:4px;overflow:hidden;">
+                      <div id="pn-progress-bar" style="height:100%;width:0%;background:linear-gradient(90deg,#6d28d9,#4338ca);border-radius:4px;transition:width .3s;"></div>
+                    </div>
+                    <div id="pn-upload-status" style="font-size:.75rem;color:var(--muted);margin-top:5px;">Uploading…</div>
+                  </div>
+                  <div id="pn-attachment-preview" style="display:none;margin-top:12px;background:#f5f3ff;border:1px solid #c4b5fd;border-radius:8px;padding:10px 14px;display:none;align-items:center;gap:10px;">
+                    <span style="font-size:1.3rem;" id="pn-att-icon">📄</span>
+                    <div style="flex:1;min-width:0;">
+                      <div id="pn-att-name" style="font-size:.82rem;font-weight:600;color:#4338ca;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+                      <div id="pn-att-url" style="font-size:.7rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+                    </div>
+                    <button onclick="pnRemoveAttachment()" style="background:none;border:none;cursor:pointer;color:var(--red);font-size:1rem;flex-shrink:0;">✕</button>
+                  </div>
+                </div>
+
+                <!-- Schedule toggle -->
+                <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+                  <label class="publish-toggle" style="width:auto;gap:10px;" onclick="pnToggleSchedule()">
+                    <div class="toggle-switch" id="pn-schedule-toggle"></div>
+                    <span style="font-weight:600;">Schedule for later</span>
+                  </label>
+                </div>
+                <div id="pn-schedule-fields" style="display:none;margin-bottom:16px;">
+                  <div class="pb-row">
+                    <div class="field">
+                      <label>Send Date</label>
+                      <input type="date" id="pn-send-date">
+                    </div>
+                    <div class="field">
+                      <label>Send Time</label>
+                      <input type="time" id="pn-send-time" value="09:00">
+                    </div>
+                  </div>
+                  <div style="font-size:.75rem;color:var(--muted);background:var(--paper);border-radius:6px;padding:8px 12px;">
+                    ℹ️ Scheduled notifications are queued and sent via your Netlify function at the specified time. Ensure your FCM server key is configured in Settings.
+                  </div>
+                </div>
+
+                <!-- Priority -->
+                <div class="pb-row" style="margin-bottom:6px;">
+                  <div class="field">
+                    <label>Priority</label>
+                    <select id="pn-priority">
+                      <option value="normal">Normal</option>
+                      <option value="high">High (wakes device)</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label>Target Audience</label>
+                    <select id="pn-audience">
+                      <option value="all">All Subscribers</option>
+                      <option value="topic">By Topic / Category</option>
+                      <option value="jobseekers">Job Seekers</option>
+                      <option value="employers">Employers</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;">
+                  <button class="btn" style="background:linear-gradient(135deg,#4338ca,#6d28d9);color:#fff;padding:11px 22px;" onclick="pnSend(false)">🔔 Send Now</button>
+                  <button class="btn btn-ghost" onclick="pnPreview()">👁 Preview</button>
+                  <button class="btn btn-ghost" onclick="pnClearForm()">✕ Clear</button>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- Category Manager -->
+            <div class="post-builder-form">
+              <div class="pb-header" style="background:linear-gradient(135deg,#0f766e,#0891b2);">
+                <h3>🏷 Category &amp; Sub-category Manager</h3>
+                <p>Customise the notification topics subscribers can opt into</p>
+              </div>
+              <div class="pb-body">
+                <div id="pn-cat-manager-list" style="margin-bottom:14px;"></div>
+                <div class="pb-row" style="margin-bottom:10px;">
+                  <div class="field">
+                    <label>New Category Name</label>
+                    <input type="text" id="pn-new-cat-name" placeholder="e.g. Bursaries &amp; Scholarships">
+                  </div>
+                  <div class="field">
+                    <label>Emoji</label>
+                    <input type="text" id="pn-new-cat-emoji" placeholder="🎓" maxlength="4" style="font-size:1.2rem;">
+                  </div>
+                </div>
+                <button class="btn btn-green" onclick="pnAddCategory()" style="font-size:.82rem;">+ Add Category</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT: Scheduled queue + History -->
+          <div>
+            <!-- Preview card -->
+            <div id="pn-preview-card" style="display:none;margin-bottom:20px;">
+              <div style="font-size:.68rem;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;">Notification Preview</div>
+              <div style="background:#1e1e2e;border-radius:16px;padding:18px 20px;box-shadow:0 8px 32px rgba(0,0,0,.35);max-width:340px;margin:0 auto;">
+                <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+                  <div style="width:32px;height:32px;background:linear-gradient(135deg,#4338ca,#6d28d9);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1rem;">🔔</div>
+                  <div>
+                    <div style="color:#fff;font-size:.72rem;font-weight:700;letter-spacing:.3px;">WORKREADY SA</div>
+                    <div style="color:#94a3b8;font-size:.65rem;">now</div>
+                  </div>
+                </div>
+                <div id="pn-preview-title" style="color:#fff;font-weight:700;font-size:.92rem;margin-bottom:5px;"></div>
+                <div id="pn-preview-body" style="color:#cbd5e1;font-size:.8rem;line-height:1.5;"></div>
+                <div id="pn-preview-att" style="display:none;margin-top:8px;background:rgba(99,102,241,.2);border-radius:8px;padding:7px 11px;color:#a5b4fc;font-size:.75rem;"></div>
+              </div>
+            </div>
+
+            <!-- Scheduled Queue -->
+            <div class="post-builder-form" style="margin-bottom:20px;">
+              <div class="pb-header" style="background:linear-gradient(135deg,#b45309,#d97706);">
+                <h3>⏰ Scheduled Queue</h3>
+                <p>Notifications waiting to be sent</p>
+              </div>
+              <div class="pb-body" style="padding-top:14px;">
+                <div id="pn-scheduled-list">
+                  <div class="empty-state" style="padding:30px 10px;">
+                    <div class="es-icon">⏰</div>
+                    <p>No scheduled notifications yet.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Send History -->
+            <div class="post-builder-form">
+              <div class="pb-header" style="background:linear-gradient(135deg,var(--navy),var(--blue));">
+                <h3>📜 Send History</h3>
+                <p>Recently sent notifications</p>
+              </div>
+              <div class="pb-body" style="padding-top:14px;">
+                <div style="display:flex;gap:8px;margin-bottom:12px;">
+                  <input type="text" id="pn-history-search" placeholder="Search history…" oninput="pnRenderHistory()" style="flex:1;border:1.5px solid var(--border);border-radius:8px;padding:9px 14px;font-family:var(--font-body);font-size:.84rem;outline:none;">
+                  <button class="btn btn-ghost" onclick="pnClearHistory()" style="font-size:.78rem;white-space:nowrap;">🗑 Clear All</button>
+                </div>
+                <div id="pn-history-list">
+                  <div class="empty-state" style="padding:30px 10px;">
+                    <div class="es-icon">📭</div>
+                    <p>No notifications sent yet.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- SETTINGS PANEL -->
+      <div id="panel-settings" class="admin-panel">
+        <div class="post-builder-form" style="margin-bottom:24px;">
+          <div class="pb-header" style="background:var(--blue);">
+            <h3>⚙️ Firebase Backend Settings</h3>
+            <p>Connect this app to your Firebase project for cloud storage, sync, and push notifications</p>
+          </div>
+          <div class="pb-body">
+            <div id="fbStatusBanner" style="border-radius:8px; padding:12px 14px; margin-bottom:18px; font-size:.85rem; font-weight:600;"></div>
+
+            <div class="pb-row full">
+              <div class="field">
+                <label>API Key <span class="req">*</span></label>
+                <input type="text" id="fb-apiKey" placeholder="AIzaSy...">
+              </div>
+            </div>
+            <div class="pb-row">
+              <div class="field">
+                <label>Auth Domain <span class="req">*</span></label>
+                <input type="text" id="fb-authDomain" placeholder="your-project.firebaseapp.com">
+              </div>
+              <div class="field">
+                <label>Project ID <span class="req">*</span></label>
+                <input type="text" id="fb-projectId" placeholder="your-project-id">
+              </div>
+            </div>
+            <div class="pb-row">
+              <div class="field">
+                <label>Storage Bucket</label>
+                <input type="text" id="fb-storageBucket" placeholder="your-project.appspot.com">
+              </div>
+              <div class="field">
+                <label>Messaging Sender ID</label>
+                <input type="text" id="fb-messagingSenderId" placeholder="e.g. 1234567890">
+              </div>
+            </div>
+            <div class="pb-row">
+              <div class="field">
+                <label>App ID</label>
+                <input type="text" id="fb-appId" placeholder="1:1234567890:web:abcdef">
+              </div>
+              <div class="field">
+                <label>VAPID Key (for push notifications)</label>
+                <input type="text" id="fb-vapidKey" placeholder="Optional — Firebase Cloud Messaging key">
+              </div>
+            </div>
+
+            <div style="margin-top:6px; display:flex; gap:10px; flex-wrap:wrap;">
+              <button class="btn btn-green" onclick="saveFirebaseConfig()">💾 Save &amp; Connect</button>
+              <button class="btn" style="background:var(--mid);color:var(--text)" onclick="testFirebaseConnection()">🔄 Test Connection</button>
+              <button class="btn btn-red" onclick="clearFirebaseConfig()">🗑 Disconnect</button>
+            </div>
+
+            <div style="margin-top:18px; background:var(--paper); border:1px solid var(--border); border-radius:8px; padding:14px 16px; font-size:.78rem; color:var(--muted); line-height:1.6;">
+              <strong style="color:var(--text);">Where to find these:</strong> Firebase Console → Project Settings → General → "Your apps" → Web app → SDK setup and configuration. These keys are safe to use client-side; they only identify your project, not authenticate as admin.
+              <br><br>
+              <strong style="color:var(--text);">Note:</strong> Saving these settings connects the Firebase SDK in this browser and stores the config locally. It does not automatically migrate your existing applications/posts from local storage — that's a separate step we can do once you confirm the connection works.
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ NOTIFICATION PREFERENCES MODAL ═══════════════ -->
+<div class="modal-bg" id="notifPrefsModal" style="align-items:flex-end;padding:0;">
+  <div style="background:var(--surface);width:100%;max-width:560px;margin:0 auto;
+              border-radius:24px 24px 0 0;max-height:92vh;overflow-y:auto;
+              box-shadow:0 -8px 40px rgba(0,0,0,.22);">
+
+    <!-- Handle bar -->
+    <div style="text-align:center;padding:12px 0 0;">
+      <div style="width:40px;height:4px;background:var(--border);border-radius:2px;display:inline-block;"></div>
+    </div>
+
+    <!-- Header -->
+    <div style="padding:18px 26px 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);">
+      <div>
+        <div style="font-family:var(--font-display);font-size:1.1rem;font-weight:700;color:var(--navy);">🔔 My Notification Preferences</div>
+        <div style="font-size:.75rem;color:var(--muted);margin-top:3px;">Choose what alerts you want — update anytime</div>
+      </div>
+      <button onclick="closeModal('notifPrefsModal')" style="background:var(--mid);border:none;border-radius:50%;width:32px;height:32px;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;">✕</button>
+    </div>
+
+    <!-- Body -->
+    <div style="padding:20px 26px 32px;">
+
+      <!-- Master toggle row -->
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;
+                  background:linear-gradient(135deg,#f5f3ff,#ede9fe);
+                  border:1.5px solid #c4b5fd;border-radius:12px;padding:15px 18px;margin-bottom:20px;">
+        <div>
+          <div style="font-weight:700;font-size:.92rem;color:#3730a3;">Enable push notifications</div>
+          <div style="font-size:.75rem;color:#6d28d9;margin-top:3px;">Receive job alerts and updates on your device</div>
+        </div>
+        <div class="toggle-switch" id="modal-master-toggle" onclick="npModalToggleMaster()" style="cursor:pointer;flex-shrink:0;"></div>
+      </div>
+
+      <!-- Categories & Subs (rendered by JS) -->
+      <div id="modal-notif-body" style="display:none;">
+
+        <div style="font-size:.68rem;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted);margin-bottom:12px;">Topics to follow</div>
+        <div id="modal-cats-container" style="display:flex;flex-direction:column;gap:10px;margin-bottom:20px;"></div>
+
+        <!-- Frequency & channel -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;">
+          <div class="field">
+            <label>How often?</label>
+            <select id="modal-notif-frequency">
+              <option value="instant">Instant</option>
+              <option value="daily">Daily digest</option>
+              <option value="weekly">Weekly summary</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>How to reach me</label>
+            <select id="modal-notif-channel">
+              <option value="push">Push notification</option>
+              <option value="whatsapp">WhatsApp</option>
+              <option value="sms">SMS</option>
+              <option value="email">Email</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Urgent toggle -->
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;
+                    background:#fff8f0;border:1px solid #fde68a;border-radius:10px;padding:12px 16px;margin-bottom:20px;">
+          <div>
+            <div style="font-weight:700;font-size:.85rem;color:#92400e;">🚨 Always alert me for urgent jobs</div>
+            <div style="font-size:.73rem;color:#b45309;margin-top:2px;">Bypass frequency setting for time-sensitive vacancies</div>
+          </div>
+          <div class="toggle-switch" id="modal-urgent-toggle" onclick="npModalToggleUrgent()" style="cursor:pointer;flex-shrink:0;"></div>
+        </div>
+
+        <button class="btn btn-green" onclick="npSaveModalPrefs()" style="width:100%;padding:13px;font-size:.92rem;justify-content:center;">
+          💾 Save Preferences
+        </button>
+      </div>
+
+      <!-- Off state hint -->
+      <div id="modal-notif-off-hint" style="text-align:center;color:var(--muted);font-size:.83rem;padding:10px 0;">
+        Turn on notifications above to choose your topics.
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ POST MODAL ═══════════════════════════════ -->
+<div class="modal-bg" id="postModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Opportunity Details</h3>
+      <button class="modal-close" onclick="closeModal('postModal')">✕</button>
+    </div>
+    <div class="modal-body" id="postModalBody"></div>
+  </div>
+</div>
+
+<!-- NOTIFICATION BANNER -->
+<div class="notification-banner" id="notifBanner"></div>
+
+<div class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand logo-area">
+      <div class="logo-badge">WR</div>
+      <div class="logo-text">
+        <h1>WorkReady SA</h1>
+        <p>Opportunities for every South African</p>
+      </div>
+    </div>
+    <div class="site-footer footer-links" style="margin-top:0;padding-top:0;border-top:none;background:none;">
+      <a onclick="openLegalModal('privacy')">Privacy Policy</a>
+      <a onclick="openLegalModal('terms')">Terms of Use</a>
+      <a onclick="openLegalModal('contact')">Contact Us</a>
+    </div>
+  </div>
+  <div class="footer-copy">© 2026 WorkReady SA. All rights reserved. Richards Bay, KwaZulu-Natal.</div>
+</div>
+
+<!-- LEGAL MODAL -->
+<div class="modal-bg" id="legalModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="legalModalTitle">Privacy Policy</h3>
+      <button class="modal-close" onclick="closeModal('legalModal')">✕</button>
+    </div>
+    <div class="modal-body" id="legalModalBody"></div>
+  </div>
+</div>
+
+<!-- FIREBASE SDK (compat build — config is supplied via Admin → Settings) -->
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-messaging-compat.js"></script>
+
+<script>
+// ═══════════ STATE ═══════════
+let applications = JSON.parse(localStorage.getItem('wr_applications') || '[]');
+let jobPosts     = JSON.parse(localStorage.getItem('wr_posts') || '[]');
+let currentPin   = '';
+const ADMIN_PIN  = '1905';
+
+// ═══════════ FIREBASE ═══════════
+let fbApp = null, fbDb = null, fbMessaging = null;
+
+function getFirebaseConfig() {
+  try { return JSON.parse(localStorage.getItem('wr_firebase_config') || 'null'); }
+  catch { return null; }
+}
+
+function initFirebase(config) {
+  try {
+    if (typeof firebase === 'undefined') {
+      setFbStatus('error', '⚠️ Firebase SDK did not load. Check your internet connection and reload.');
+      return false;
+    }
+    if (fbApp) { try { fbApp.delete(); } catch(e){} fbApp = null; }
+    fbApp = firebase.initializeApp(config, 'workready-' + Date.now());
+    fbDb  = firebase.firestore ? fbApp.firestore() : null;
+    setFbStatus('ok', '✅ Connected to Firebase project: ' + config.projectId);
+    return true;
+  } catch (err) {
+    setFbStatus('error', '⚠️ Could not connect: ' + err.message);
+    return false;
+  }
+}
+
+function setFbStatus(type, msg) {
+  const el = document.getElementById('fbStatusBanner');
+  if (!el) return;
+  el.textContent = msg;
+  el.style.background = type === 'ok' ? '#d4f0e4' : (type === 'error' ? '#ffe0de' : 'var(--mid)');
+  el.style.color = type === 'ok' ? 'var(--green)' : (type === 'error' ? 'var(--red)' : 'var(--muted)');
+}
+
+function loadFirebaseConfigIntoForm() {
+  const cfg = getFirebaseConfig();
+  if (!cfg) { setFbStatus('idle', 'Not connected. Enter your Firebase project keys below and click Save & Connect.'); return; }
+  document.getElementById('fb-apiKey').value            = cfg.apiKey || '';
+  document.getElementById('fb-authDomain').value         = cfg.authDomain || '';
+  document.getElementById('fb-projectId').value          = cfg.projectId || '';
+  document.getElementById('fb-storageBucket').value      = cfg.storageBucket || '';
+  document.getElementById('fb-messagingSenderId').value  = cfg.messagingSenderId || '';
+  document.getElementById('fb-appId').value              = cfg.appId || '';
+  document.getElementById('fb-vapidKey').value           = cfg.vapidKey || '';
+  setFbStatus('idle', 'Saved configuration loaded. Click "Test Connection" to verify it works.');
+}
+
+function saveFirebaseConfig() {
+  const cfg = {
+    apiKey:            document.getElementById('fb-apiKey').value.trim(),
+    authDomain:        document.getElementById('fb-authDomain').value.trim(),
+    projectId:         document.getElementById('fb-projectId').value.trim(),
+    storageBucket:     document.getElementById('fb-storageBucket').value.trim(),
+    messagingSenderId: document.getElementById('fb-messagingSenderId').value.trim(),
+    appId:             document.getElementById('fb-appId').value.trim(),
+    vapidKey:          document.getElementById('fb-vapidKey').value.trim(),
+  };
+  if (!cfg.apiKey || !cfg.authDomain || !cfg.projectId) {
+    notify('API Key, Auth Domain and Project ID are required', 'var(--red)');
+    setFbStatus('error', '⚠️ Please fill in API Key, Auth Domain and Project ID.');
+    return;
+  }
+  localStorage.setItem('wr_firebase_config', JSON.stringify(cfg));
+  const success = initFirebase(cfg);
+  notify(success ? 'Firebase settings saved & connected' : 'Settings saved, but connection failed', success ? 'var(--green)' : 'var(--red)');
+}
+
+function testFirebaseConnection() {
+  const cfg = getFirebaseConfig();
+  if (!cfg) { setFbStatus('error', '⚠️ No saved configuration yet — click Save & Connect first.'); return; }
+  setFbStatus('idle', '⏳ Testing connection…');
+  const ok = initFirebase(cfg);
+  if (ok && fbDb) {
+    fbDb.collection('_connection_test').limit(1).get()
+      .then(() => setFbStatus('ok', '✅ Connected — Firestore is reachable for project: ' + cfg.projectId))
+      .catch(err => setFbStatus('error', '⚠️ Connected to Firebase app, but Firestore request failed: ' + err.message + ' (check your Firestore security rules)'));
+  }
+}
+
+function clearFirebaseConfig() {
+  if (!confirm('Disconnect Firebase and clear saved keys from this browser?')) return;
+  localStorage.removeItem('wr_firebase_config');
+  if (fbApp) { try { fbApp.delete(); } catch(e){} fbApp = null; fbDb = null; }
+  ['fb-apiKey','fb-authDomain','fb-projectId','fb-storageBucket','fb-messagingSenderId','fb-appId','fb-vapidKey']
+    .forEach(id => { document.getElementById(id).value = ''; });
+  setFbStatus('idle', 'Disconnected. Local data (this browser only) is unaffected.');
+  notify('Firebase disconnected', 'var(--red)');
+}
+
+// ═══════════ SAMPLE SEED DATA (first run only) ═══════════
+if (!jobPosts.length && !localStorage.getItem('wr_seeded')) {
+  jobPosts = [
+    { ref:'JOB-100201', applicationRef:null, title:'General Warehouse Assistant', employer:'Richards Bay Logistics', location:'Richards Bay, KZN', type:'Full-time', salary:'R4,500–R5,500/month', desc:'Loading, packing and stock-checking in a busy warehouse. No experience needed — training provided on your first day.', reqs:'Must be physically fit. Own transport to site an advantage.', urgency:'urgent', startDate:'', expiry:'', date:new Date().toLocaleDateString('en-ZA'), live:true },
+    { ref:'JOB-100202', applicationRef:null, title:'Domestic & Childcare Worker', employer:'Private Household', location:'Brackenham, Richards Bay', type:'Part-time', salary:'R350/day', desc:'Reliable, caring person needed for housekeeping and after-school childcare, 3 days a week.', reqs:'References required. Must be patient with children.', urgency:'standard', startDate:'', expiry:'', date:new Date().toLocaleDateString('en-ZA'), live:true },
+    { ref:'JOB-100203', applicationRef:null, title:'Construction Labourer', employer:'Zululand Builders', location:'Empangeni, KZN', type:'Contract', salary:'R280/day', desc:'General site labour on a 3-month residential build. Hard-working, punctual team players wanted.', reqs:'Steel-toe boots required. Previous site experience a plus.', urgency:'urgent', startDate:'', expiry:'', date:new Date().toLocaleDateString('en-ZA'), live:true },
+    { ref:'JOB-100204', applicationRef:null, title:'Retail Sales Assistant', employer:'Boardwalk Mall Store', location:'Richards Bay, KZN', type:'Full-time', salary:'R4,000/month + commission', desc:'Friendly, presentable team member needed for our busy retail store. Weekend availability essential.', reqs:'Matric preferred but not required. Customer service experience a bonus.', urgency:'standard', startDate:'', expiry:'', date:new Date().toLocaleDateString('en-ZA'), live:true },
+    { ref:'JOB-100205', applicationRef:null, title:'Driver – Code 10 (PDP)', employer:'KZN Freight Solutions', location:'Empangeni, KZN', type:'Full-time', salary:'R6,500/month', desc:'Local delivery routes around Richards Bay and Empangeni. Clean license essential, training on our fleet provided.', reqs:'Valid Code 10 license with PDP. Minimum 1 year driving experience.', urgency:'training', startDate:'', expiry:'', date:new Date().toLocaleDateString('en-ZA'), live:true },
+  ];
+  localStorage.setItem('wr_posts', JSON.stringify(jobPosts));
+  localStorage.setItem('wr_seeded', '1');
+}
+
+// ═══════════ NAVIGATION ═══════════
+function showView(name, jobRef) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  if (name === 'board') renderBoard();
+  if (name === 'apply') {
+    const field = document.getElementById('jobRef');
+    if (jobRef) { if (field) { field.value = jobRef.toUpperCase(); field.readOnly = true; } }
+    else        { if (field) { field.value = ''; field.readOnly = false; } }
+    npInitFormSection();
+  }
+}
+
+// ═══════════ NOTIFICATION ═══════════
+function notify(msg, color) {
+  const b = document.getElementById('notifBanner');
+  b.textContent = msg;
+  b.style.background = color || 'var(--green)';
+  b.classList.add('show');
+  setTimeout(() => b.classList.remove('show'), 3000);
+}
+
+// ═══════════ BOARD ═══════════
+function renderStats() {
+  const bar = document.getElementById('statsBar');
+  if (!bar) return;
+  const live = jobPosts.filter(p => p.live);
+  const companies = new Set(live.map(p => p.employer).filter(Boolean)).size;
+  bar.innerHTML = `
+    <div class="stat-pill"><div class="stat-num">${live.length}</div><div class="stat-label">Jobs Posted</div></div>
+    <div class="stat-pill"><div class="stat-num">${companies}</div><div class="stat-label">Employers</div></div>
+    <div class="stat-pill"><div class="stat-num">${applications.length}</div><div class="stat-label">Applicants</div></div>
+  `;
+}
+
+function renderBoard() {
+  const grid   = document.getElementById('postGrid');
+  const empty  = document.getElementById('boardEmpty');
+  const query  = (document.getElementById('boardSearch')?.value || '').toLowerCase();
+  const live   = jobPosts.filter(p => p.live);
+
+  renderStats();
+
+  // Featured: most recent urgent/training posts, max 5, only shown when not searching
+  const featuredSection = document.getElementById('featuredSection');
+  const featuredGrid = document.getElementById('featuredGrid');
+  if (!query && live.length) {
+    const featured = [...live].sort((a,b) => (b.urgency!=='standard') - (a.urgency!=='standard')).slice(0,5);
+    featuredSection.style.display = 'block';
+    featuredGrid.innerHTML = featured.map(p => postCardHTML(p, true)).join('');
+  } else {
+    featuredSection.style.display = 'none';
+  }
+
+  const filtered = live.filter(p =>
+    (p.title + p.location + p.ref + p.desc + p.type).toLowerCase().includes(query)
+  );
+
+  document.getElementById('boardCount').textContent =
+    filtered.length + ' open opportunit' + (filtered.length === 1 ? 'y' : 'ies');
+
+  if (!filtered.length) {
+    grid.innerHTML = '';
+    empty.style.display = 'block';
+    document.getElementById('boardEmptyIcon').textContent = query ? '🔍' : '🚀';
+    document.getElementById('boardEmptyText').innerHTML = query
+      ? 'No opportunities match your search.<br>Try different keywords or check back soon.'
+      : 'New opportunities are posted regularly — check back soon,<br>or be the first to apply once a post goes live.';
+    return;
+  }
+  empty.style.display = 'none';
+
+  grid.innerHTML = filtered.map(p => postCardHTML(p, false)).join('');
+}
+
+function postCardHTML(p, featured) {
+  return `
+    <div class="post-card ${p.urgency !== 'standard' ? p.urgency : ''}">
+      <div class="card-body" onclick="openPostModal('${p.ref}')" style="cursor:pointer;">
+        ${featured ? '<div class="featured-badge">⭐ Featured</div>' : ''}
+        <div class="card-ref">${p.ref}</div>
+        <div class="card-title">${p.title}</div>
+        <div class="card-desc">${p.desc ? p.desc.substring(0, 100) + (p.desc.length > 100 ? '…' : '') : 'Click to read more.'}</div>
+        <div class="card-tags">
+          ${p.location ? `<span class="tag blue">📍 ${p.location}</span>` : ''}
+          ${p.type     ? `<span class="tag green">${p.type}</span>` : ''}
+          ${p.salary   ? `<span class="tag gold">💰 ${p.salary}</span>` : ''}
+          ${p.urgency === 'urgent' ? '<span class="tag red">🔴 Urgent</span>' : ''}
+          ${p.urgency === 'training' ? '<span class="tag gold">🎓 Training</span>' : ''}
+        </div>
+      </div>
+      <div class="card-footer">
+        <span>📅 ${p.date}</span>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span style="color:var(--blue);font-weight:600;font-size:.78rem;cursor:pointer;" onclick="openPostModal('${p.ref}')">View details</span>
+          <button class="card-apply-btn" onclick="showView('apply','${p.ref}')">✍️ Apply Now</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function filterPosts() { renderBoard(); }
+
+function openPostModal(ref) {
+  const p = jobPosts.find(x => x.ref === ref);
+  if (!p) return;
+  const body = document.getElementById('postModalBody');
+  body.innerHTML = `
+    <div class="post-detail-ref">${p.ref}</div>
+    <div class="post-detail-title">${p.title}</div>
+    <div class="card-tags" style="margin-bottom:14px">
+      ${p.location ? `<span class="tag blue">📍 ${p.location}</span>` : ''}
+      ${p.type     ? `<span class="tag green">${p.type}</span>` : ''}
+      ${p.salary   ? `<span class="tag gold">💰 ${p.salary}</span>` : ''}
+      ${p.urgency === 'urgent' ? '<span class="tag red">🔴 Urgent Hire</span>' : ''}
+      ${p.urgency === 'training' ? '<span class="tag gold">🎓 Learnership / Training</span>' : ''}
+    </div>
+    ${p.desc ? `<div class="post-detail-section"><h4>About the Role</h4><p>${p.desc.replace(/\n/g,'<br>')}</p></div>` : ''}
+    ${p.reqs ? `<div class="post-detail-section"><h4>Requirements</h4><p>${p.reqs.replace(/\n/g,'<br>')}</p></div>` : ''}
+    <div class="post-detail-section">
+      <div class="detail-grid">
+        ${p.employer   ? `<div class="detail-item"><div class="di-label">Employer</div><div class="di-val">${p.employer}</div></div>` : ''}
+        ${p.startDate  ? `<div class="detail-item"><div class="di-label">Start Date</div><div class="di-val">${p.startDate}</div></div>` : ''}
+        ${p.expiry     ? `<div class="detail-item"><div class="di-label">Apply Before</div><div class="di-val">${p.expiry}</div></div>` : ''}
+        <div class="detail-item"><div class="di-label">Posted</div><div class="di-val">${p.date}</div></div>
+      </div>
+    </div>
+    <div class="apply-notice">
+      <span class="an-icon">📝</span>
+      <div>
+        <strong>Interested in this opportunity?</strong>
+        Fill in your application form and quote reference number <strong style="display:inline;font-size:inherit;">${p.ref}</strong> — your details stay private until reviewed.
+      </div>
+    </div>
+    <div style="margin-top:22px; text-align:center;">
+      <button class="btn btn-apply-primary"
+        onclick="closeModal('postModal'); showView('apply','${p.ref}');">
+        ✍️ Apply for This Position
+      </button>
+    </div>
+  `;
+  document.getElementById('postModal').classList.add('open');
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// ═══════════ APPLICATION FORM ═══════════
+function generateRef() {
+  return 'WR-' + Date.now().toString().slice(-6);
+}
+
+function getCheckedDocs() {
+  const docs = [];
+  if (document.getElementById('doc-id').checked)        docs.push('SA ID');
+  if (document.getElementById('doc-passport').checked)  docs.push('Passport');
+  if (document.getElementById('doc-permit').checked)    docs.push('Work Permit');
+  if (document.getElementById('doc-license').checked)   docs.push("Driver's License");
+  if (document.getElementById('doc-police').checked)    docs.push('Police Clearance');
+  if (document.getElementById('doc-bankaccount').checked) docs.push('Bank Account');
+  return docs.join(', ');
+}
+
+function getRadioVal(name) {
+  const sel = document.querySelector(`input[name="${name}"]:checked`);
+  return sel ? sel.value : '';
+}
+
+function validateForm() {
+  const required = [
+    { id: 'firstName',    fid: 'f-firstName',    msg: 'First name required' },
+    { id: 'lastName',     fid: 'f-lastName',     msg: 'Last name required' },
+    { id: 'dob',          fid: 'f-dob',          msg: 'Date of birth required' },
+    { id: 'gender',       fid: 'f-gender',       msg: 'Please select gender' },
+    { id: 'idNumber',     fid: 'f-idNumber',      msg: 'ID number required' },
+    { id: 'phone',        fid: 'f-phone',        msg: 'Cell number required' },
+    { id: 'province',     fid: 'f-province',     msg: 'Province required' },
+    { id: 'city',         fid: 'f-city',         msg: 'City required' },
+    { id: 'jobTitle',     fid: 'f-jobTitle',     msg: 'Job title required' },
+    { id: 'industry',     fid: 'f-industry',     msg: 'Industry required' },
+    { id: 'availability', fid: 'f-availability', msg: 'Availability required' },
+    { id: 'aboutMe',      fid: 'f-aboutMe',      msg: 'Please write something about yourself' },
+  ];
+
+  let ok = true;
+  required.forEach(r => {
+    const el  = document.getElementById(r.id);
+    const wEl = document.getElementById(r.fid);
+    const em  = wEl ? wEl.querySelector('.err-msg') : null;
+    if (!el || !el.value.trim()) {
+      if (wEl) wEl.classList.add('error');
+      if (em) em.textContent = r.msg;
+      ok = false;
+    } else {
+      if (wEl) wEl.classList.remove('error');
+      if (em) em.textContent = '';
+    }
+  });
+  return ok;
+}
+
+function submitApplication() {
+  if (!validateForm()) { notify('Please fill in all required fields', 'var(--red)'); return; }
+
+  const ref = generateRef();
+  const app = {
+    ref,
+    jobRef: document.getElementById('jobRef').value.trim().toUpperCase() || '—',
+    status: 'new',
+    submittedAt: new Date().toISOString(),
+    date: new Date().toLocaleDateString('en-ZA'),
+    // personal (private)
+    firstName:     document.getElementById('firstName').value.trim(),
+    lastName:      document.getElementById('lastName').value.trim(),
+    dob:           document.getElementById('dob').value,
+    gender:        document.getElementById('gender').value,
+    idNumber:      document.getElementById('idNumber').value.trim(),
+    nationality:   document.getElementById('nationality').value,
+    // contact (private)
+    phone:         document.getElementById('phone').value.trim(),
+    altPhone:      document.getElementById('altPhone').value.trim(),
+    email:         document.getElementById('email').value.trim(),
+    whatsapp:      document.getElementById('whatsapp').value.trim(),
+    // location
+    province:      document.getElementById('province').value,
+    city:          document.getElementById('city').value.trim(),
+    area:          document.getElementById('area').value.trim(),
+    transport:     document.getElementById('transport').value,
+    relocate:      getRadioVal('relocate'),
+    // work
+    jobTitle:      document.getElementById('jobTitle').value.trim(),
+    industry:      document.getElementById('industry').value,
+    employmentType:document.getElementById('employmentType').value,
+    availability:  document.getElementById('availability').value,
+    expectedSalary:document.getElementById('expectedSalary').value.trim(),
+    experience:    document.getElementById('experience').value,
+    skills:        document.getElementById('skills').value.trim(),
+    previousWork:  document.getElementById('previousWork').value.trim(),
+    // education
+    highestGrade:  document.getElementById('highestGrade').value,
+    languages:     document.getElementById('languages').value.trim(),
+    documents:     getCheckedDocs(),
+    licenseCode:   document.getElementById('licenseCode').value,
+    criminalRecord:document.getElementById('criminalRecord').value,
+    // about
+    aboutMe:       document.getElementById('aboutMe').value.trim(),
+    extraInfo:     document.getElementById('extraInfo').value.trim(),
+    // publish toggles — admin controls these
+    publishFields: {
+      jobTitle: true, industry: true, province: true, city: true,
+      transport: true, relocate: true, employmentType: true,
+      availability: true, expectedSalary: false, experience: true,
+      skills: true, highestGrade: true, languages: true,
+      documents: true, licenseCode: false, aboutMe: true,
+      previousWork: false, gender: false, nationality: false,
+    }
+  };
+
+  applications.push(app);
+  localStorage.setItem('wr_applications', JSON.stringify(applications));
+
+  document.getElementById('onboardingForm').style.display = 'none';
+  document.getElementById('successRef').textContent = ref;
+  document.getElementById('submitSuccess').classList.add('show');
+  notify('Application submitted! Ref: ' + ref);
+}
+
+// ═══════════ PIN GATE ═══════════
+function pinPress(n) {
+  if (currentPin.length >= 4) return;
+  currentPin += n;
+  updatePinDots();
+  if (currentPin.length === 4) {
+    setTimeout(checkPin, 200);
+  }
+}
+
+function pinDel() {
+  currentPin = currentPin.slice(0, -1);
+  updatePinDots();
+  document.getElementById('pinError').textContent = '';
+}
+
+function updatePinDots() {
+  for (let i = 0; i < 4; i++) {
+    document.getElementById('pd' + i).classList.toggle('filled', i < currentPin.length);
+  }
+}
+
+function checkPin() {
+  if (currentPin === ADMIN_PIN) {
+    document.getElementById('pinGate').style.display = 'none';
+    document.getElementById('adminContent').style.display = 'block';
+    renderApplications();
+    renderAdminPosts();
+  } else {
+    document.getElementById('pinError').textContent = 'Incorrect PIN. Try again.';
+    currentPin = '';
+    updatePinDots();
+  }
+}
+
+function adminLogout() {
+  currentPin = '';
+  updatePinDots();
+  document.getElementById('pinGate').style.display = 'block';
+  document.getElementById('adminContent').style.display = 'none';
+  showView('board');
+}
+
+// ═══════════ ADMIN TABS ═══════════
+function switchAdminTab(name) {
+  document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.admin-panel').forEach(p => p.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('panel-' + name).classList.add('active');
+  if (name === 'posts') renderAdminPosts();
+  if (name === 'ads')  renderAdAdmin();
+  if (name === 'settings') loadFirebaseConfigIntoForm();
+  if (name === 'pushnotify') {
+    pnLoadCloudinarySettings();
+    pnRenderScheduled();
+    pnRenderHistory();
+    pnRenderCatManager();
+  }
+}
+
+// ═══════════ APPLICATIONS ADMIN ═══════════
+const FIELD_LABELS = {
+  jobTitle:'Job Title', industry:'Industry', province:'Province', city:'City',
+  transport:'Transport', relocate:'Relocate?', employmentType:'Employment Type',
+  availability:'Availability', expectedSalary:'Expected Salary', experience:'Experience',
+  skills:'Skills', highestGrade:'Education', languages:'Languages',
+  documents:'Documents', licenseCode:"Driver's License", aboutMe:'About Me',
+  previousWork:'Previous Work', gender:'Gender', nationality:'Nationality'
+};
+
+function renderApplications() {
+  const list   = document.getElementById('applicationsList');
+  const query  = (document.getElementById('adminSearch')?.value || '').toLowerCase();
+  const sFilter= document.getElementById('statusFilter')?.value || '';
+
+  let filtered = applications.filter(a => {
+    const text = [a.ref, a.jobRef, a.firstName, a.lastName, a.jobTitle, a.city, a.province, a.industry].join(' ').toLowerCase();
+    return text.includes(query) && (!sFilter || a.status === sFilter);
+  });
+
+  if (!filtered.length) {
+    list.innerHTML = '<div class="empty-state"><div class="es-icon">📭</div><p>No applications found.</p></div>';
+    return;
+  }
+
+  list.innerHTML = filtered.map(a => `
+    <div class="application-card">
+      <div class="app-card-head" onclick="toggleAppCard('${a.ref}')">
+        <div class="app-ref-name">
+          <span class="app-ref">${a.ref}</span>
+          <div class="app-name-role">
+            <div class="an">${a.firstName} ${a.lastName}</div>
+            <div class="ar">${a.jobTitle} · ${a.city}, ${a.province}${a.jobRef && a.jobRef !== '—' ? ` · <span style="color:var(--green);font-weight:700">Re: ${a.jobRef}</span>` : ''}</div>
+          </div>
+        </div>
+        <div class="app-status">
+          <span class="status-badge ${a.status}">${a.status.charAt(0).toUpperCase()+a.status.slice(1)}</span>
+          <span style="color:var(--muted);font-size:.8rem">▼</span>
+        </div>
+      </div>
+      <div class="app-card-body" id="acb-${a.ref}">
+
+        <div class="field-grid">
+          <div class="field-block" style="border:1.5px solid var(--gold);background:#fffbea"><div class="fb-label" style="color:#8a6000">Applying For (Job Ref)</div><div class="fb-val" style="color:var(--blue);letter-spacing:.5px">${a.jobRef || '—'}</div></div>
+          <div class="field-block"><div class="fb-label">Phone</div><div class="fb-val">${a.phone}</div></div>
+          ${a.email ? `<div class="field-block"><div class="fb-label">Email</div><div class="fb-val">${a.email}</div></div>` : ''}
+          ${a.whatsapp ? `<div class="field-block"><div class="fb-label">WhatsApp</div><div class="fb-val">${a.whatsapp}</div></div>` : ''}
+          <div class="field-block"><div class="fb-label">ID Number</div><div class="fb-val">${a.idNumber}</div></div>
+          <div class="field-block"><div class="fb-label">DOB</div><div class="fb-val">${a.dob}</div></div>
+          <div class="field-block"><div class="fb-label">Gender</div><div class="fb-val">${a.gender}</div></div>
+          <div class="field-block"><div class="fb-label">Nationality</div><div class="fb-val">${a.nationality}</div></div>
+          <div class="field-block"><div class="fb-label">Province</div><div class="fb-val">${a.province}</div></div>
+          <div class="field-block"><div class="fb-label">City/Area</div><div class="fb-val">${a.city}${a.area ? ', '+a.area : ''}</div></div>
+          <div class="field-block"><div class="fb-label">Experience</div><div class="fb-val">${a.experience}</div></div>
+          <div class="field-block"><div class="fb-label">Education</div><div class="fb-val">${a.highestGrade}</div></div>
+          <div class="field-block"><div class="fb-label">Languages</div><div class="fb-val">${a.languages}</div></div>
+          <div class="field-block"><div class="fb-label">Documents</div><div class="fb-val">${a.documents || '—'}</div></div>
+          <div class="field-block"><div class="fb-label">Driver's License</div><div class="fb-val">${a.licenseCode || '—'}</div></div>
+          <div class="field-block"><div class="fb-label">Transport</div><div class="fb-val">${a.transport}</div></div>
+          <div class="field-block"><div class="fb-label">Availability</div><div class="fb-val">${a.availability}</div></div>
+          <div class="field-block"><div class="fb-label">Expected Salary</div><div class="fb-val">${a.expectedSalary || '—'}</div></div>
+        </div>
+
+        ${a.skills ? `<div class="field-block" style="margin-bottom:8px"><div class="fb-label">Skills</div><div class="fb-val" style="font-weight:400;line-height:1.5">${a.skills}</div></div>` : ''}
+        ${a.previousWork ? `<div class="field-block" style="margin-bottom:8px"><div class="fb-label">Previous Work</div><div class="fb-val" style="font-weight:400;line-height:1.5">${a.previousWork}</div></div>` : ''}
+        ${a.aboutMe ? `<div class="field-block" style="margin-bottom:8px"><div class="fb-label">About Me</div><div class="fb-val" style="font-weight:400;line-height:1.5">${a.aboutMe}</div></div>` : ''}
+
+        <!-- PUBLISH TOGGLES -->
+        <div class="publish-controls">
+          <h5>🌐 Fields to Publish on Board</h5>
+          <div class="publish-grid">
+            ${Object.keys(a.publishFields).map(key => `
+              <div class="publish-toggle" onclick="togglePublishField('${a.ref}','${key}')">
+                <div class="toggle-switch ${a.publishFields[key] ? 'on' : ''}" id="tog-${a.ref}-${key}"></div>
+                <span>${FIELD_LABELS[key] || key}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="admin-action-row">
+          <select class="status-select" onchange="updateStatus('${a.ref}', this.value)">
+            <option value="new"         ${a.status==='new'         ? 'selected':''}>New</option>
+            <option value="review"      ${a.status==='review'      ? 'selected':''}>Under Review</option>
+            <option value="shortlisted" ${a.status==='shortlisted' ? 'selected':''}>Shortlisted</option>
+            <option value="rejected"    ${a.status==='rejected'    ? 'selected':''}>Rejected</option>
+          </select>
+          <button class="btn btn-green" onclick="publishApplication('${a.ref}')">📢 Publish to Board</button>
+          <button class="btn" style="background:var(--mid);color:var(--text)" onclick="deleteApplication('${a.ref}')">🗑 Delete</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleAppCard(ref) {
+  const body = document.getElementById('acb-' + ref);
+  body.classList.toggle('open');
+}
+
+function togglePublishField(ref, field) {
+  const app = applications.find(a => a.ref === ref);
+  if (!app) return;
+  app.publishFields[field] = !app.publishFields[field];
+  const tog = document.getElementById(`tog-${ref}-${field}`);
+  if (tog) tog.classList.toggle('on', app.publishFields[field]);
+  localStorage.setItem('wr_applications', JSON.stringify(applications));
+}
+
+function updateStatus(ref, status) {
+  const app = applications.find(a => a.ref === ref);
+  if (!app) return;
+  app.status = status;
+  localStorage.setItem('wr_applications', JSON.stringify(applications));
+  notify('Status updated to ' + status);
+  renderApplications();
+}
+
+function publishApplication(ref) {
+  const app = applications.find(a => a.ref === ref);
+  if (!app) return;
+
+  // Build a public post from the application's approved fields
+  const pf = app.publishFields;
+  const lines = [];
+  if (pf.jobTitle)       lines.push(app.jobTitle);
+  if (pf.industry)       lines.push(app.industry);
+  if (pf.province && pf.city) lines.push(app.city + ', ' + app.province);
+  else if (pf.province)  lines.push(app.province);
+  else if (pf.city)      lines.push(app.city);
+
+  const descParts = [];
+  if (pf.experience)     descParts.push('Experience: ' + app.experience);
+  if (pf.highestGrade)   descParts.push('Education: ' + app.highestGrade);
+  if (pf.languages)      descParts.push('Languages: ' + app.languages);
+  if (pf.availability)   descParts.push('Available: ' + app.availability);
+  if (pf.employmentType) descParts.push('Seeking: ' + app.employmentType);
+  if (pf.transport)      descParts.push('Transport: ' + app.transport);
+  if (pf.relocate)       descParts.push('Relocate: ' + app.relocate);
+  if (pf.documents)      descParts.push('Documents: ' + app.documents);
+  if (pf.licenseCode && app.licenseCode) descParts.push("License: " + app.licenseCode);
+  if (pf.expectedSalary && app.expectedSalary) descParts.push('Expected: ' + app.expectedSalary);
+  if (pf.skills && app.skills) descParts.push('\nSkills: ' + app.skills);
+  if (pf.previousWork && app.previousWork) descParts.push('\nExperience: ' + app.previousWork);
+  if (pf.aboutMe && app.aboutMe) descParts.push('\n"' + app.aboutMe + '"');
+
+  // Check if post already exists — update instead
+  const existIdx = jobPosts.findIndex(p => p.applicationRef === ref);
+  const post = {
+    ref: 'SEEK-' + ref.replace('WR-', ''),
+    applicationRef: ref,
+    title: (pf.jobTitle ? app.jobTitle : 'Job Seeker') + ' – ' + (pf.city ? app.city : app.province),
+    employer: '',
+    location: (pf.city ? app.city : '') + (pf.province ? (pf.city ? ', ' : '') + app.province : ''),
+    type: pf.employmentType ? app.employmentType : '',
+    salary: pf.expectedSalary ? app.expectedSalary : '',
+    desc: descParts.join('\n'),
+    reqs: '',
+    urgency: 'standard',
+    startDate: pf.availability ? app.availability : '',
+    expiry: '',
+    date: new Date().toLocaleDateString('en-ZA'),
+    live: true,
+  };
+
+  if (existIdx >= 0) jobPosts[existIdx] = post;
+  else jobPosts.push(post);
+  localStorage.setItem('wr_posts', JSON.stringify(jobPosts));
+
+  app.status = 'shortlisted';
+  localStorage.setItem('wr_applications', JSON.stringify(applications));
+  renderApplications();
+  notify('📢 Published to board as ' + post.ref);
+}
+
+function deleteApplication(ref) {
+  if (!confirm('Delete application ' + ref + '? This cannot be undone.')) return;
+  applications = applications.filter(a => a.ref !== ref);
+  localStorage.setItem('wr_applications', JSON.stringify(applications));
+  renderApplications();
+  notify('Application deleted', 'var(--red)');
+}
+
+// ═══════════ JOB POSTS ADMIN ═══════════
+function renderAdminPosts() {
+  const list = document.getElementById('postAdminList');
+  if (!jobPosts.length) {
+    list.innerHTML = '<div class="empty-state"><div class="es-icon">📭</div><p>No job posts yet. Create one or publish an applicant profile.</p></div>';
+    return;
+  }
+  list.innerHTML = `<div class="section-label" style="margin-bottom:12px">${jobPosts.length} total post${jobPosts.length !== 1 ? 's' : ''}</div>` +
+    jobPosts.map(p => `
+      <div class="post-admin-card">
+        <div class="pac-left">
+          <div class="pac-ref">${p.ref}</div>
+          <div class="pac-title">${p.title}</div>
+          <div class="pac-meta">${p.location || '—'} · ${p.type || '—'} · ${p.date}</div>
+        </div>
+        <div class="pac-right">
+          <span class="live-badge ${p.live ? 'live' : 'draft'}">${p.live ? '● Live' : '○ Draft'}</span>
+          <button class="btn" style="background:var(--mid);color:var(--text);font-size:.78rem" onclick="togglePostLive('${p.ref}')">${p.live ? 'Unpublish' : 'Publish'}</button>
+          <button class="btn btn-red" style="font-size:.78rem" onclick="deletePost('${p.ref}')">🗑</button>
+        </div>
+      </div>
+    `).join('');
+}
+
+function togglePostLive(ref) {
+  const p = jobPosts.find(x => x.ref === ref);
+  if (!p) return;
+  p.live = !p.live;
+  localStorage.setItem('wr_posts', JSON.stringify(jobPosts));
+  renderAdminPosts();
+  notify(p.live ? 'Post is now live' : 'Post unpublished');
+}
+
+function deletePost(ref) {
+  if (!confirm('Delete post ' + ref + '?')) return;
+  jobPosts = jobPosts.filter(p => p.ref !== ref);
+  localStorage.setItem('wr_posts', JSON.stringify(jobPosts));
+  renderAdminPosts();
+  notify('Post deleted', 'var(--red)');
+}
+
+// ═══════════ CREATE POST ═══════════
+function createPost() {
+  const title = document.getElementById('pb-title').value.trim();
+  const desc  = document.getElementById('pb-desc').value.trim();
+  if (!title || !desc) { notify('Title and description required', 'var(--red)'); return; }
+
+  const post = {
+    ref: 'JOB-' + Date.now().toString().slice(-6),
+    applicationRef: null,
+    title,
+    employer:  document.getElementById('pb-employer').value.trim(),
+    location:  document.getElementById('pb-location').value.trim(),
+    type:      document.getElementById('pb-type').value,
+    salary:    document.getElementById('pb-salary').value.trim(),
+    desc,
+    reqs:      document.getElementById('pb-reqs').value.trim(),
+    urgency:   document.getElementById('pb-urgency').value,
+    startDate: document.getElementById('pb-startDate').value,
+    expiry:    document.getElementById('pb-expiry').value,
+    date:      new Date().toLocaleDateString('en-ZA'),
+    live:      true,
+  };
+
+  jobPosts.push(post);
+  localStorage.setItem('wr_posts', JSON.stringify(jobPosts));
+  notify('Post ' + post.ref + ' published!');
+  // Clear form
+  ['pb-title','pb-employer','pb-location','pb-salary','pb-desc','pb-reqs','pb-startDate','pb-expiry']
+    .forEach(id => { document.getElementById(id).value = ''; });
+  switchAdminTab('posts');
+  document.querySelectorAll('.admin-tab').forEach((t,i) => t.classList.toggle('active', i===1));
+}
+
+// ═══════════ LEGAL MODAL ═══════════
+const LEGAL_CONTENT = {
+  privacy: {
+    title: 'Privacy Policy',
+    body: `<p style="font-size:.88rem;line-height:1.7;margin-bottom:10px">WorkReady SA respects your privacy. Personal details such as your ID number, phone number and email address are collected only to verify applicants and connect you with opportunities — they are never published publicly without your consent.</p>
+           <p style="font-size:.88rem;line-height:1.7;margin-bottom:10px">You control exactly which fields from your application are shown on the public board via the Publish toggles managed by our admin team. Your private contact information is only used to reach you about job opportunities.</p>
+           <p style="font-size:.88rem;line-height:1.7">For any privacy questions or data removal requests, please use the Contact Us details below.</p>`
+  },
+  terms: {
+    title: 'Terms of Use',
+    body: `<p style="font-size:.88rem;line-height:1.7;margin-bottom:10px">By using WorkReady SA you agree to provide accurate information when applying and to use the platform only to seek or post genuine work opportunities.</p>
+           <p style="font-size:.88rem;line-height:1.7;margin-bottom:10px">WorkReady SA acts as a listings platform connecting job seekers and employers. We do our best to verify postings but cannot guarantee the outcome of any application, interview or offer of employment.</p>
+           <p style="font-size:.88rem;line-height:1.7">Misuse of the platform, fraudulent listings, or abusive behaviour towards other users may result in removal from the platform.</p>`
+  },
+  contact: {
+    title: 'Contact Us',
+    body: `<p style="font-size:.88rem;line-height:1.7;margin-bottom:10px">Have a question, want to report an issue, or interested in posting jobs or advertising with WorkReady SA?</p>
+           <div class="field-block" style="margin-bottom:8px"><div class="fb-label">Phone / WhatsApp</div><div class="fb-val">081 456 0431</div></div>
+           <div class="field-block" style="margin-bottom:8px"><div class="fb-label">Email</div><div class="fb-val">support@workreadysa.co.za</div></div>
+           <div class="field-block"><div class="fb-label">Based In</div><div class="fb-val">Richards Bay, KwaZulu-Natal</div></div>`
+  }
+};
+
+function openLegalModal(key) {
+  const data = LEGAL_CONTENT[key];
+  if (!data) return;
+  document.getElementById('legalModalTitle').textContent = data.title;
+  document.getElementById('legalModalBody').innerHTML = data.body;
+  document.getElementById('legalModal').classList.add('open');
+}
+
+// ═══════════ ADS ═══════════
+let ads = JSON.parse(localStorage.getItem('wr_ads') || '[]');
+
+// Crisp glossy black pointing-finger SVG (index finger pointing right)
+const FINGER_SVG = `<svg class="ad-finger-icon" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="gloss" x1="0%" y1="0%" x2="60%" y2="100%">
+      <stop offset="0%"   stop-color="#555"/>
+      <stop offset="35%"  stop-color="#111"/>
+      <stop offset="100%" stop-color="#000"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%"   stop-color="#fff" stop-opacity=".22"/>
+      <stop offset="50%"  stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="depth">
+      <feDropShadow dx="0" dy="1" stdDeviation="1" flood-color="#000" flood-opacity=".6"/>
+    </filter>
+  </defs>
+  <!-- palm / base of hand -->
+  <rect x="6" y="30" width="30" height="26" rx="5" fill="url(#gloss)" filter="url(#depth)"/>
+  <!-- index finger pointing right -->
+  <rect x="28" y="20" width="30" height="14" rx="7" fill="url(#gloss)" filter="url(#depth)"/>
+  <!-- middle finger folded -->
+  <rect x="6" y="28" width="18" height="10" rx="4" fill="#111"/>
+  <!-- ring & pinky -->
+  <rect x="6" y="38" width="14" height="8"  rx="3" fill="#111"/>
+  <!-- fingernail highlight on index -->
+  <rect x="48" y="23" width="7" height="8" rx="3.5" fill="#1a1a1a" stroke="#333" stroke-width=".5"/>
+  <!-- gloss overlay -->
+  <rect x="6" y="30" width="30" height="26" rx="5" fill="url(#shine)"/>
+  <rect x="28" y="20" width="30" height="14" rx="7" fill="url(#shine)"/>
+</svg>`;
+
+const AD_PALETTE = {
+  blue:  { bg:'#002395', text:'#fff',     bar:'#FFB612' },
+  green: { bg:'#007A4D', text:'#fff',     bar:'#FFB612' },
+  red:   { bg:'#DE3831', text:'#fff',     bar:'#fff'    },
+  gold:  { bg:'#FFB612', text:'#002395',  bar:'#002395' },
+  dark:  { bg:'#1a1a2e', text:'#fff',     bar:'#FFB612' },
+};
+
+function adBannerHTML(ad) {
+  const pal = AD_PALETTE[ad.color] || AD_PALETTE.blue;
+  return `
+    <div class="ad-banner" style="background:${pal.bg};color:${pal.text}" onclick="${ad.link ? `window.open('${ad.link}','_blank')` : ''}">
+      <div class="ad-label">Ad</div>
+      <div class="ad-banner-inner">
+        <div class="ad-color-bar" style="background:${pal.bar}"></div>
+        <div class="ad-content">
+          ${ad.tagline ? `<div class="ad-tagline">${ad.tagline}</div>` : ''}
+          <div class="ad-headline">${ad.headline}</div>
+          ${ad.body ? `<div class="ad-body">${ad.body}</div>` : ''}
+          ${ad.cta ? `<span class="ad-cta" style="background:rgba(255,255,255,.15)">${ad.cta} →</span>` : ''}
+        </div>
+        <div class="ad-logo-area">${FINGER_SVG}</div>
+      </div>
+    </div>`;
+}
+
+function adInlineHTML(ad) {
+  const pal = AD_PALETTE[ad.color] || AD_PALETTE.blue;
+  return `
+    <div class="ad-inline-card" onclick="${ad.link ? `window.open('${ad.link}','_blank')` : ''}"
+         style="border-color:${pal.bg}">
+      <div class="ad-label" style="background:${pal.bg};color:${pal.text};position:absolute;top:8px;right:10px;font-size:.6rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:2px 7px;border-radius:10px;">Ad</div>
+      <div class="ad-ic-top" style="padding-top:28px;display:flex;align-items:center;gap:12px;">
+        <div style="flex-shrink:0">${FINGER_SVG}</div>
+        <div>
+          <div class="ad-ic-headline" style="color:${pal.bg}">${ad.headline}</div>
+          ${ad.body ? `<div class="ad-ic-body">${ad.body}</div>` : ''}
+        </div>
+      </div>
+      <div class="ad-ic-footer" style="background:${pal.bg};color:${pal.text}">
+        <span>${ad.business}</span>
+        ${ad.cta ? `<span>${ad.cta} →</span>` : ''}
+      </div>
+    </div>`;
+}
+
+function renderAds() {
+  const liveAds = ads.filter(a => a.live &&
+    (!a.expiry || new Date(a.expiry) >= new Date()));
+
+  const bannerAd = liveAds.find(a => a.placement === 'banner' || a.placement === 'both');
+  const inlineAd = liveAds.find(a => a.placement === 'inline' || a.placement === 'both');
+
+  const bannerSlot = document.getElementById('adBannerSlot');
+  const inlineSlot = document.getElementById('adInlineSlot');
+
+  if (bannerSlot) bannerSlot.innerHTML = bannerAd ? adBannerHTML(bannerAd) : '';
+  if (inlineSlot) inlineSlot.innerHTML = inlineAd ? adInlineHTML(inlineAd) : '';
+}
+
+function createAd() {
+  const headline = document.getElementById('ad-headline').value.trim();
+  const business = document.getElementById('ad-business').value.trim();
+  if (!headline || !business) { notify('Business name and headline required', 'var(--red)'); return; }
+
+  const ad = {
+    id: 'AD-' + Date.now().toString().slice(-6),
+    business,
+    tagline:   document.getElementById('ad-tagline').value.trim(),
+    headline,
+    body:      document.getElementById('ad-body').value.trim(),
+    cta:       document.getElementById('ad-cta').value.trim(),
+    link:      document.getElementById('ad-link').value.trim(),
+    color:     document.getElementById('ad-color').value,
+    placement: document.getElementById('ad-placement').value,
+    expiry:    document.getElementById('ad-expiry').value,
+    emoji:     document.getElementById('ad-emoji').value.trim(),
+    live:      true,
+    date:      new Date().toLocaleDateString('en-ZA'),
+  };
+
+  ads.push(ad);
+  localStorage.setItem('wr_ads', JSON.stringify(ads));
+  renderAds();
+  renderAdAdmin();
+  notify('Ad ' + ad.id + ' published!');
+  ['ad-business','ad-tagline','ad-headline','ad-body','ad-cta','ad-link','ad-emoji','ad-expiry']
+    .forEach(id => { document.getElementById(id).value = ''; });
+}
+
+function toggleAdLive(id) {
+  const ad = ads.find(a => a.id === id);
+  if (!ad) return;
+  ad.live = !ad.live;
+  localStorage.setItem('wr_ads', JSON.stringify(ads));
+  renderAds();
+  renderAdAdmin();
+  notify(ad.live ? 'Ad is now live' : 'Ad paused');
+}
+
+function deleteAd(id) {
+  if (!confirm('Delete ad ' + id + '?')) return;
+  ads = ads.filter(a => a.id !== id);
+  localStorage.setItem('wr_ads', JSON.stringify(ads));
+  renderAds();
+  renderAdAdmin();
+  notify('Ad deleted', 'var(--red)');
+}
+
+function renderAdAdmin() {
+  const list = document.getElementById('adAdminList');
+  if (!list) return;
+  if (!ads.length) {
+    list.innerHTML = '<div class="empty-state"><div class="es-icon">📣</div><p>No ads yet. Create one above.</p></div>';
+    return;
+  }
+  list.innerHTML = ads.map(a => `
+    <div class="post-admin-card">
+      <div class="pac-left">
+        <div class="pac-ref">${a.id}</div>
+        <div class="pac-title">${a.headline}</div>
+        <div class="pac-meta">${a.business} · ${a.placement} · ${a.color} · ${a.date}</div>
+      </div>
+      <div class="pac-right">
+        <span class="live-badge ${a.live ? 'live' : 'draft'}">${a.live ? '● Live' : '○ Paused'}</span>
+        <button class="btn" style="background:var(--mid);color:var(--text);font-size:.78rem" onclick="toggleAdLive('${a.id}')">${a.live ? 'Pause' : 'Go Live'}</button>
+        <button class="btn btn-red" style="font-size:.78rem" onclick="deleteAd('${a.id}')">🗑</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ═══════════ NOTIFICATION PREFERENCES (SEEKER) ═══════════
+
+// Seeker prefs shape:
+// { enabled: bool, urgentAlways: bool, frequency: string, channel: string,
+//   cats: { jobs: { on: bool, subs: ['General Labour',...] }, ... } }
+
+function npGetPrefs() {
+  try { return JSON.parse(localStorage.getItem('wr_notif_prefs') || 'null'); }
+  catch { return null; }
+}
+
+function npSavePrefs(prefs) {
+  localStorage.setItem('wr_notif_prefs', JSON.stringify(prefs));
+  npUpdateFab(prefs);
+}
+
+function npDefaultPrefs() {
+  return { enabled: false, urgentAlways: true, frequency: 'instant', channel: 'push', cats: {} };
+}
+
+// Update FAB dot indicator
+function npUpdateFab(prefs) {
+  const dot = document.getElementById('notif-fab-dot');
+  if (!dot) return;
+  dot.style.display = (prefs && prefs.enabled) ? 'block' : 'none';
+}
+
+// ─── Build category UI (shared renderer) ───
+// target: 'form' (apply page) or 'modal'
+function npBuildCatUI(target) {
+  const containerId = target === 'form' ? 'notif-cats-container' : 'modal-cats-container';
+  const container = document.getElementById(containerId);
+  if (!container) return;
+
+  const prefs = npGetPrefs() || npDefaultPrefs();
+  const cats  = pnAllCats();
+  const CAT_DESCS = {
+    jobs:          'New job postings & vacancies',
+    training:      'Learnerships, bursaries & courses',
+    news:          'Platform news & industry updates',
+    events:        'Career fairs & walk-in interviews',
+    urgent:        'Time-sensitive vacancies',
+    announcements: 'General notices & updates',
+  };
+  const CAT_EMOJIS = { jobs:'💼', training:'🎓', news:'📰', events:'📅', urgent:'🚨', announcements:'📢' };
+
+  container.innerHTML = Object.entries(cats).map(([key, subs]) => {
+    const catPref = prefs.cats[key] || { on: false, subs: [] };
+    const emoji   = CAT_EMOJIS[key] || '🏷';
+    const desc    = CAT_DESCS[key]  || '';
+    const checked = catPref.on;
+    const prefix  = target + '-' + key;
+
+    const subChips = subs.map(s => {
+      const subActive = catPref.subs.includes(s);
+      return `<span class="np-sub-chip ${subActive ? 'active' : ''}"
+        onclick="npToggleSub('${target}','${key}','${s.replace(/'/g,"\\'")}',this)">${s}</span>`;
+    }).join('');
+
+    return `
+      <div class="np-cat-block ${checked ? 'selected' : ''}" id="${prefix}-block">
+        <div class="np-cat-header" onclick="npToggleCatExpand('${prefix}')">
+          <div class="np-cat-toggle">
+            <div class="toggle-switch ${checked ? 'on' : ''}" id="${prefix}-toggle"
+              onclick="event.stopPropagation();npToggleCat('${target}','${key}',this)"></div>
+          </div>
+          <div class="np-cat-info">
+            <div class="np-cat-name">${emoji} ${key.charAt(0).toUpperCase()+key.slice(1).replace(/_/g,' ')}</div>
+            ${desc ? `<div class="np-cat-desc">${desc}</div>` : ''}
+          </div>
+          <div class="np-cat-chevron" id="${prefix}-chev">▼</div>
+        </div>
+        <div class="np-subcats" id="${prefix}-subs">
+          <div style="font-size:.68rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);padding-top:10px;">Sub-topics (tap to select)</div>
+          <div class="np-subcat-grid">${subChips}</div>
+          <div style="margin-top:9px;display:flex;gap:6px;">
+            <button style="background:none;border:none;cursor:pointer;font-size:.72rem;color:#6d28d9;font-weight:600;padding:0;" onclick="npSelectAllSubs('${target}','${key}')">Select all</button>
+            <span style="color:var(--border);">·</span>
+            <button style="background:none;border:none;cursor:pointer;font-size:.72rem;color:var(--red);font-weight:600;padding:0;" onclick="npClearSubs('${target}','${key}')">Clear</button>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function npToggleCatExpand(prefix) {
+  const subs = document.getElementById(prefix + '-subs');
+  const chev = document.getElementById(prefix + '-chev');
+  if (!subs) return;
+  subs.classList.toggle('open');
+  if (chev) chev.classList.toggle('open', subs.classList.contains('open'));
+}
+
+function npToggleCat(target, key, toggleEl) {
+  const prefs = npGetPrefs() || npDefaultPrefs();
+  if (!prefs.cats[key]) prefs.cats[key] = { on: false, subs: [] };
+  prefs.cats[key].on = !prefs.cats[key].on;
+  toggleEl.classList.toggle('on', prefs.cats[key].on);
+  const block = document.getElementById(target + '-' + key + '-block');
+  if (block) block.classList.toggle('selected', prefs.cats[key].on);
+  npSavePrefs(prefs);
+}
+
+function npToggleSub(target, catKey, sub, chipEl) {
+  const prefs = npGetPrefs() || npDefaultPrefs();
+  if (!prefs.cats[catKey]) prefs.cats[catKey] = { on: true, subs: [] };
+  const idx = prefs.cats[catKey].subs.indexOf(sub);
+  if (idx === -1) prefs.cats[catKey].subs.push(sub);
+  else prefs.cats[catKey].subs.splice(idx, 1);
+  chipEl.classList.toggle('active', idx === -1);
+  // Auto-enable category when a sub is selected
+  if (idx === -1 && !prefs.cats[catKey].on) {
+    prefs.cats[catKey].on = true;
+    const tog = document.getElementById(target + '-' + catKey + '-toggle');
+    const block = document.getElementById(target + '-' + catKey + '-block');
+    if (tog)   tog.classList.add('on');
+    if (block) block.classList.add('selected');
+  }
+  npSavePrefs(prefs);
+}
+
+function npSelectAllSubs(target, catKey) {
+  const prefs = npGetPrefs() || npDefaultPrefs();
+  const cats  = pnAllCats();
+  if (!prefs.cats[catKey]) prefs.cats[catKey] = { on: true, subs: [] };
+  prefs.cats[catKey].on   = true;
+  prefs.cats[catKey].subs = [...(cats[catKey] || [])];
+  npSavePrefs(prefs);
+  npBuildCatUI(target);
+}
+
+function npClearSubs(target, catKey) {
+  const prefs = npGetPrefs() || npDefaultPrefs();
+  if (prefs.cats[catKey]) prefs.cats[catKey].subs = [];
+  npSavePrefs(prefs);
+  npBuildCatUI(target);
+}
+
+// ─── FORM (apply page) toggles ───
+function npToggleMaster() {
+  const prefs = npGetPrefs() || npDefaultPrefs();
+  prefs.enabled = !prefs.enabled;
+  npSavePrefs(prefs);
+  const tog  = document.getElementById('notif-master-toggle');
+  const grid = document.getElementById('notif-cat-grid');
+  if (tog)  tog.classList.toggle('on', prefs.enabled);
+  if (grid) grid.style.display = prefs.enabled ? 'block' : 'none';
+  if (prefs.enabled) npBuildCatUI('form');
+}
+
+function npToggleUrgent() {
+  const prefs = npGetPrefs() || npDefaultPrefs();
+  prefs.urgentAlways = !prefs.urgentAlways;
+  npSavePrefs(prefs);
+  const tog = document.getElementById('notif-urgent-toggle');
+  if (tog) tog.classList.toggle('on', prefs.urgentAlways);
+}
+
+// ─── MODAL toggles ───
+function npModalToggleMaster() {
+  const prefs = npGetPrefs() || npDefaultPrefs();
+  prefs.enabled = !prefs.enabled;
+  npSavePrefs(prefs);
+  const tog  = document.getElementById('modal-master-toggle');
+  const body = document.getElementById('modal-notif-body');
+  const hint = document.getElementById('modal-notif-off-hint');
+  if (tog)  tog.classList.toggle('on', prefs.enabled);
+  if (body) body.style.display = prefs.enabled ? 'block' : 'none';
+  if (hint) hint.style.display = prefs.enabled ? 'none' : 'block';
+  if (prefs.enabled) npBuildCatUI('modal');
+}
+
+function npModalToggleUrgent() {
+  const prefs = npGetPrefs() || npDefaultPrefs();
+  prefs.urgentAlways = !prefs.urgentAlways;
+  npSavePrefs(prefs);
+  const tog = document.getElementById('modal-urgent-toggle');
+  if (tog) tog.classList.toggle('on', prefs.urgentAlways);
+}
+
+function npSaveModalPrefs() {
+  const prefs = npGetPrefs() || npDefaultPrefs();
+  const freq  = document.getElementById('modal-notif-frequency');
+  const chan  = document.getElementById('modal-notif-channel');
+  if (freq) prefs.frequency = freq.value;
+  if (chan) prefs.channel   = chan.value;
+  npSavePrefs(prefs);
+  closeModal('notifPrefsModal');
+  notify('🔔 Notification preferences saved!');
+}
+
+// ─── Open modal ───
+function openNotifPrefsModal() {
+  const prefs = npGetPrefs() || npDefaultPrefs();
+  // Sync master toggle
+  const tog  = document.getElementById('modal-master-toggle');
+  const body = document.getElementById('modal-notif-body');
+  const hint = document.getElementById('modal-notif-off-hint');
+  if (tog)  tog.classList.toggle('on', prefs.enabled);
+  if (body) body.style.display = prefs.enabled ? 'block' : 'none';
+  if (hint) hint.style.display = prefs.enabled ? 'none' : 'block';
+  // Urgent
+  const utog = document.getElementById('modal-urgent-toggle');
+  if (utog) utog.classList.toggle('on', prefs.urgentAlways !== false);
+  // Frequency & channel
+  const freq = document.getElementById('modal-notif-frequency');
+  const chan = document.getElementById('modal-notif-channel');
+  if (freq && prefs.frequency) freq.value = prefs.frequency;
+  if (chan && prefs.channel)   chan.value  = prefs.channel;
+  // Build cats
+  if (prefs.enabled) npBuildCatUI('modal');
+  document.getElementById('notifPrefsModal').classList.add('open');
+}
+
+// ─── Initialise form prefs section when apply view loads ───
+function npInitFormSection() {
+  const prefs = npGetPrefs() || npDefaultPrefs();
+  const tog   = document.getElementById('notif-master-toggle');
+  const grid  = document.getElementById('notif-cat-grid');
+  const utog  = document.getElementById('notif-urgent-toggle');
+  const freq  = document.getElementById('notif-frequency');
+  const chan  = document.getElementById('notif-channel');
+  if (tog)  tog.classList.toggle('on', prefs.enabled);
+  if (grid) grid.style.display = prefs.enabled ? 'block' : 'none';
+  if (utog) utog.classList.toggle('on', prefs.urgentAlways !== false);
+  if (freq && prefs.frequency) freq.value = prefs.frequency;
+  if (chan && prefs.channel)   chan.value  = prefs.channel;
+  if (prefs.enabled) npBuildCatUI('form');
+  npUpdateFab(prefs);
+}
+
+// ══════════════════════════════════════════
+
+// ═══════════ NOTIFICATION PREFERENCES (SEEKER) END ═══════════
+
+
+
+// ── Data persistence ──
+let pnHistory   = JSON.parse(localStorage.getItem('wr_pn_history')   || '[]');
+let pnScheduled = JSON.parse(localStorage.getItem('wr_pn_scheduled') || '[]');
+let pnAttachment = null;   // { name, url, type }
+let pnScheduleOn = false;
+
+// ── Built-in subcategory map ──
+const PN_SUBCATS_DEFAULT = {
+  jobs:          ['General Labour','Skilled Trades','Admin & Office','Retail & Sales','Healthcare','Hospitality','Transport & Logistics','IT & Tech'],
+  training:      ['SETA Learnerships','Apprenticeships','Online Courses','Bursaries & Scholarships','Internships','Skills Workshops'],
+  news:          ['Platform Updates','Government Notices','Industry News','Success Stories'],
+  events:        ['Career Fairs','Walk-in Interviews','Webinars','Community Events'],
+  urgent:        ['Immediate Vacancies','Closing Today','Emergency Alerts'],
+  announcements: ['New Features','Maintenance','Policy Updates','Community Notices'],
+};
+
+// Allow user to persist extra categories
+let pnCustomCats = JSON.parse(localStorage.getItem('wr_pn_custom_cats') || '{}');
+
+function pnAllCats() {
+  const base = { ...PN_SUBCATS_DEFAULT };
+  Object.entries(pnCustomCats).forEach(([k,v]) => {
+    base[k] = base[k] ? [...base[k], ...v] : v;
+  });
+  return base;
+}
+
+// ── Subcategory dropdown update ──
+function pnUpdateSubcats() {
+  const cat  = document.getElementById('pn-category').value;
+  const sel  = document.getElementById('pn-subcat');
+  const cats = pnAllCats();
+  if (!cat || !cats[cat]) {
+    sel.innerHTML = '<option value="">— Select category first —</option>';
+    return;
+  }
+  sel.innerHTML = '<option value="">— All subcategories —</option>' +
+    cats[cat].map(s => `<option value="${s}">${s}</option>`).join('');
+  pnRenderCatManager();
+}
+
+// ── Character counters ──
+document.addEventListener('DOMContentLoaded', () => {
+  const titleEl = document.getElementById('pn-title');
+  const bodyEl  = document.getElementById('pn-body');
+  if (titleEl) titleEl.addEventListener('input', () => {
+    document.getElementById('pn-title-count').textContent = titleEl.value.length + ' / 65';
+  });
+  if (bodyEl) bodyEl.addEventListener('input', () => {
+    document.getElementById('pn-body-count').textContent = bodyEl.value.length + ' / 240';
+  });
+  pnLoadCloudinarySettings();
+  pnRenderScheduled();
+  pnRenderHistory();
+  pnRenderCatManager();
+});
+
+// ── Schedule toggle ──
+function pnToggleSchedule() {
+  pnScheduleOn = !pnScheduleOn;
+  const tog = document.getElementById('pn-schedule-toggle');
+  const fields = document.getElementById('pn-schedule-fields');
+  if (tog) tog.classList.toggle('on', pnScheduleOn);
+  if (fields) fields.style.display = pnScheduleOn ? 'block' : 'none';
+}
+
+// ── Cloudinary settings persistence ──
+function pnSaveCloudinarySettings() {
+  const cn = document.getElementById('pn-cloud-name')?.value.trim();
+  const cp = document.getElementById('pn-cloud-preset')?.value.trim();
+  if (cn || cp) localStorage.setItem('wr_pn_cloudinary', JSON.stringify({ cloudName: cn, uploadPreset: cp }));
+}
+
+function pnLoadCloudinarySettings() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('wr_pn_cloudinary') || 'null');
+    if (!saved) return;
+    const cnEl = document.getElementById('pn-cloud-name');
+    const cpEl = document.getElementById('pn-cloud-preset');
+    if (cnEl && saved.cloudName)    cnEl.value = saved.cloudName;
+    if (cpEl && saved.uploadPreset) cpEl.value = saved.uploadPreset;
+  } catch(e) {}
+}
+
+// ── File selection ──
+function pnFileSelected(input) {
+  const file = input.files[0];
+  if (!file) return;
+  document.getElementById('pn-file-name').textContent = file.name + ' (' + (file.size / 1024).toFixed(1) + ' KB)';
+  document.getElementById('pn-upload-btn').disabled = false;
+}
+
+function pnRemoveAttachment() {
+  pnAttachment = null;
+  document.getElementById('pn-file').value = '';
+  document.getElementById('pn-file-name').textContent = 'No file chosen';
+  document.getElementById('pn-upload-btn').disabled = true;
+  const prev = document.getElementById('pn-attachment-preview');
+  if (prev) prev.style.display = 'none';
+}
+
+// ── Cloudinary upload ──
+async function pnUploadToCloudinary() {
+  const cloudName   = document.getElementById('pn-cloud-name')?.value.trim();
+  const uploadPreset= document.getElementById('pn-cloud-preset')?.value.trim();
+  const fileInput   = document.getElementById('pn-file');
+  const file        = fileInput?.files[0];
+
+  if (!cloudName || !uploadPreset) {
+    notify('Enter your Cloudinary Cloud Name and Upload Preset first', 'var(--red)'); return;
+  }
+  if (!file) { notify('Choose a file to upload', 'var(--red)'); return; }
+
+  const progressWrap = document.getElementById('pn-upload-progress');
+  const progressBar  = document.getElementById('pn-progress-bar');
+  const statusText   = document.getElementById('pn-upload-status');
+  progressWrap.style.display = 'block';
+  progressBar.style.width = '0%';
+  statusText.textContent = 'Uploading…';
+
+  const formData = new FormData();
+  formData.append('file', file);
+  formData.append('upload_preset', uploadPreset);
+  formData.append('folder', 'workready_notifications');
+
+  const resourceType = file.type.startsWith('image/') ? 'image' : 'raw';
+
+  try {
+    // Animate progress bar while XHR uploads
+    const xhr = new XMLHttpRequest();
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable) {
+        const pct = Math.round(e.loaded / e.total * 90);
+        progressBar.style.width = pct + '%';
+        statusText.textContent = 'Uploading… ' + pct + '%';
+      }
+    };
+
+    const result = await new Promise((resolve, reject) => {
+      xhr.onload = () => {
+        if (xhr.status === 200) resolve(JSON.parse(xhr.responseText));
+        else reject(new Error('Upload failed: ' + xhr.statusText));
+      };
+      xhr.onerror = () => reject(new Error('Network error during upload'));
+      xhr.open('POST', `https://api.cloudinary.com/v1_1/${cloudName}/${resourceType}/upload`);
+      xhr.send(formData);
+    });
+
+    progressBar.style.width = '100%';
+    statusText.textContent = '✅ Uploaded successfully!';
+
+    pnAttachment = {
+      name: file.name,
+      url:  result.secure_url,
+      type: resourceType,
+      public_id: result.public_id,
+    };
+
+    // Show preview
+    const prev = document.getElementById('pn-attachment-preview');
+    document.getElementById('pn-att-icon').textContent = resourceType === 'image' ? '🖼' : '📄';
+    document.getElementById('pn-att-name').textContent = file.name;
+    document.getElementById('pn-att-url').textContent  = result.secure_url;
+    prev.style.display = 'flex';
+
+    notify('File uploaded to Cloudinary ✅');
+    setTimeout(() => { progressWrap.style.display = 'none'; }, 2000);
+
+  } catch (err) {
+    statusText.textContent = '⚠️ ' + err.message;
+    progressBar.style.width = '0%';
+    notify('Upload failed: ' + err.message, 'var(--red)');
+  }
+}
+
+// ── Preview ──
+function pnPreview() {
+  const title = document.getElementById('pn-title')?.value.trim();
+  const body  = document.getElementById('pn-body')?.value.trim();
+  const card  = document.getElementById('pn-preview-card');
+  if (!title && !body) { notify('Add a title and message to preview', 'var(--red)'); return; }
+  document.getElementById('pn-preview-title').textContent = title || '(no title)';
+  document.getElementById('pn-preview-body').textContent  = body  || '(no message)';
+  const attEl = document.getElementById('pn-preview-att');
+  if (pnAttachment) {
+    attEl.textContent = '📎 ' + pnAttachment.name;
+    attEl.style.display = 'block';
+  } else {
+    attEl.style.display = 'none';
+  }
+  card.style.display = 'block';
+  card.scrollIntoView({ behavior:'smooth', block:'nearest' });
+}
+
+// ── Send / Schedule ──
+function pnSend(isScheduled) {
+  const title    = document.getElementById('pn-title')?.value.trim();
+  const body     = document.getElementById('pn-body')?.value.trim();
+  const category = document.getElementById('pn-category')?.value;
+  const subcat   = document.getElementById('pn-subcat')?.value;
+  const link     = document.getElementById('pn-link')?.value.trim();
+  const priority = document.getElementById('pn-priority')?.value;
+  const audience = document.getElementById('pn-audience')?.value;
+
+  if (!title) { notify('Notification title is required', 'var(--red)'); return; }
+  if (!body)  { notify('Message body is required', 'var(--red)');  return; }
+  if (!category) { notify('Please select a category', 'var(--red)'); return; }
+
+  const scheduleOn = pnScheduleOn;
+  const sendDate   = document.getElementById('pn-send-date')?.value;
+  const sendTime   = document.getElementById('pn-send-time')?.value;
+
+  if (scheduleOn && (!sendDate || !sendTime)) {
+    notify('Set a date and time for the scheduled notification', 'var(--red)'); return;
+  }
+
+  const entry = {
+    id:        'PN-' + Date.now().toString().slice(-7),
+    title, body, category, subcat: subcat || null,
+    link: link || null,
+    priority, audience,
+    attachment: pnAttachment ? { ...pnAttachment } : null,
+    createdAt: new Date().toISOString(),
+    sentAt: null,
+    status: scheduleOn ? 'scheduled' : 'sent',
+    scheduledFor: scheduleOn ? (sendDate + 'T' + sendTime) : null,
+  };
+
+  if (scheduleOn) {
+    pnScheduled.push(entry);
+    localStorage.setItem('wr_pn_scheduled', JSON.stringify(pnScheduled));
+    pnRenderScheduled();
+    notify('Notification scheduled for ' + new Date(entry.scheduledFor).toLocaleString('en-ZA'));
+  } else {
+    entry.sentAt = new Date().toISOString();
+    pnHistory.unshift(entry);
+    if (pnHistory.length > 200) pnHistory = pnHistory.slice(0, 200);
+    localStorage.setItem('wr_pn_history', JSON.stringify(pnHistory));
+    pnRenderHistory();
+
+    // Attempt real FCM send via /api/send-push if available
+    pnDispatchFCM(entry);
+    notify('🔔 Notification sent — ' + entry.id);
+  }
+
+  pnClearForm();
+}
+
+// ── FCM dispatch (calls your Netlify function) ──
+async function pnDispatchFCM(entry) {
+  try {
+    const payload = {
+      topic:    entry.category + (entry.subcat ? '_' + entry.subcat.replace(/\s+/g,'_').toLowerCase() : ''),
+      title:    entry.title,
+      body:     entry.body,
+      data: {
+        link:       entry.link || '',
+        category:   entry.category,
+        subcat:     entry.subcat || '',
+        priority:   entry.priority,
+        attachUrl:  entry.attachment?.url || '',
+        attachName: entry.attachment?.name || '',
+        id:         entry.id,
+      }
+    };
+    const resp = await fetch('/.netlify/functions/send-push', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+  } catch (err) {
+    // Non-blocking — local record is already saved
+    console.warn('FCM dispatch warning (non-blocking):', err.message);
+  }
+}
+
+// ── Cancel scheduled ──
+function pnCancelScheduled(id) {
+  if (!confirm('Cancel this scheduled notification?')) return;
+  pnScheduled = pnScheduled.filter(n => n.id !== id);
+  localStorage.setItem('wr_pn_scheduled', JSON.stringify(pnScheduled));
+  pnRenderScheduled();
+  notify('Scheduled notification cancelled', 'var(--red)');
+}
+
+// ── Render scheduled queue ──
+function pnRenderScheduled() {
+  const list = document.getElementById('pn-scheduled-list');
+  if (!list) return;
+  if (!pnScheduled.length) {
+    list.innerHTML = '<div class="empty-state" style="padding:30px 10px;"><div class="es-icon">⏰</div><p>No scheduled notifications yet.</p></div>';
+    return;
+  }
+  list.innerHTML = pnScheduled.map(n => {
+    const when = n.scheduledFor ? new Date(n.scheduledFor).toLocaleString('en-ZA') : '—';
+    return `
+      <div class="pn-sched-item">
+        <div class="pn-sched-info">
+          <div class="pn-sched-title">${n.title}</div>
+          <div class="pn-sched-when">📅 ${when} · ${n.category}${n.subcat ? ' › ' + n.subcat : ''} · ${n.audience}</div>
+          ${n.attachment ? `<div style="font-size:.7rem;color:#92400e;margin-top:3px;">📎 ${n.attachment.name}</div>` : ''}
+        </div>
+        <div class="pn-sched-actions">
+          <button class="btn btn-ghost" style="font-size:.73rem;" onclick="pnSendScheduledNow('${n.id}')">Send Now</button>
+          <button class="btn btn-red" style="font-size:.73rem;" onclick="pnCancelScheduled('${n.id}')">🗑</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ── Send scheduled item immediately ──
+function pnSendScheduledNow(id) {
+  const idx = pnScheduled.findIndex(n => n.id === id);
+  if (idx === -1) return;
+  const entry = { ...pnScheduled[idx], status:'sent', sentAt: new Date().toISOString() };
+  pnScheduled.splice(idx, 1);
+  localStorage.setItem('wr_pn_scheduled', JSON.stringify(pnScheduled));
+  pnHistory.unshift(entry);
+  localStorage.setItem('wr_pn_history', JSON.stringify(pnHistory));
+  pnDispatchFCM(entry);
+  pnRenderScheduled();
+  pnRenderHistory();
+  notify('🔔 Notification sent — ' + entry.id);
+}
+
+// ── Render history ──
+function pnRenderHistory() {
+  const list  = document.getElementById('pn-history-list');
+  if (!list) return;
+  const query = (document.getElementById('pn-history-search')?.value || '').toLowerCase();
+  const items = pnHistory.filter(n =>
+    (n.title + n.body + n.category + (n.subcat||'')).toLowerCase().includes(query)
+  );
+  if (!items.length) {
+    list.innerHTML = '<div class="empty-state" style="padding:30px 10px;"><div class="es-icon">📭</div><p>No notifications sent yet.</p></div>';
+    return;
+  }
+  list.innerHTML = items.map(n => {
+    const when = n.sentAt ? new Date(n.sentAt).toLocaleString('en-ZA') : '—';
+    return `
+      <div class="pn-history-item">
+        <div class="pn-hi-top">
+          <div class="pn-hi-title">${n.title}</div>
+          <div class="pn-hi-meta">${when}</div>
+        </div>
+        <div class="pn-hi-body">${n.body}</div>
+        <div class="pn-hi-tags">
+          <span class="sent-badge">✅ Sent</span>
+          <span class="tag blue">${n.category}${n.subcat ? ' › ' + n.subcat : ''}</span>
+          <span class="tag">${n.audience}</span>
+          <span class="tag">${n.priority} priority</span>
+          ${n.attachment ? `<span class="tag" style="background:#f5f3ff;color:#6d28d9;">📎 ${n.attachment.name}</span>` : ''}
+          ${n.link ? `<span class="tag" style="background:#e0f2fe;color:#075985;cursor:pointer;" onclick="window.open('${n.link}','_blank')">🔗 Link</span>` : ''}
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function pnClearHistory() {
+  if (!confirm('Clear all notification history?')) return;
+  pnHistory = [];
+  localStorage.removeItem('wr_pn_history');
+  pnRenderHistory();
+  notify('History cleared', 'var(--red)');
+}
+
+// ── Category Manager ──
+function pnRenderCatManager() {
+  const container = document.getElementById('pn-cat-manager-list');
+  if (!container) return;
+  const cats = pnAllCats();
+  container.innerHTML = Object.entries(cats).map(([key, subs]) => {
+    const emoji = (PN_SUBCATS_DEFAULT[key] ? '' : (pnCustomCats[key]?.emoji || '🏷 '));
+    return `
+      <div class="pn-cat-item">
+        <div style="flex:1;min-width:0;">
+          <div class="pn-cat-label">${emoji} ${key.charAt(0).toUpperCase() + key.slice(1)}</div>
+          <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;">
+            ${subs.map(s => `
+              <span class="pn-subcat-chip">
+                ${s}
+                <button onclick="pnRemoveSubcat('${key}','${s}')" title="Remove">✕</button>
+              </span>`).join('')}
+            <span class="pn-subcat-chip" style="background:#e0f2fe;color:#0369a1;cursor:pointer;" onclick="pnAddSubcat('${key}')">+ Add</span>
+          </div>
+        </div>
+        ${!PN_SUBCATS_DEFAULT[key] ? `<button class="btn btn-red" style="font-size:.72rem;padding:6px 10px;flex-shrink:0;" onclick="pnDeleteCategory('${key}')">🗑</button>` : ''}
+      </div>`;
+  }).join('');
+}
+
+function pnAddCategory() {
+  const name  = document.getElementById('pn-new-cat-name')?.value.trim();
+  const emoji = document.getElementById('pn-new-cat-emoji')?.value.trim() || '🏷';
+  if (!name) { notify('Enter a category name', 'var(--red)'); return; }
+  const key = name.toLowerCase().replace(/\s+/g,'_').replace(/[^a-z0-9_]/g,'');
+  if (pnAllCats()[key]) { notify('Category already exists', 'var(--red)'); return; }
+  pnCustomCats[key] = { emoji, subs: [] };
+  localStorage.setItem('wr_pn_custom_cats', JSON.stringify(pnCustomCats));
+  // Also add to pn-category dropdown
+  const sel = document.getElementById('pn-category');
+  const opt = document.createElement('option');
+  opt.value = key; opt.textContent = emoji + ' ' + name;
+  sel.appendChild(opt);
+  pnRenderCatManager();
+  document.getElementById('pn-new-cat-name').value = '';
+  document.getElementById('pn-new-cat-emoji').value = '';
+  notify('Category "' + name + '" added');
+}
+
+function pnDeleteCategory(key) {
+  if (!confirm('Delete custom category "' + key + '"?')) return;
+  delete pnCustomCats[key];
+  localStorage.setItem('wr_pn_custom_cats', JSON.stringify(pnCustomCats));
+  // Remove from dropdown
+  const sel = document.getElementById('pn-category');
+  const opt = [...sel.options].find(o => o.value === key);
+  if (opt) sel.removeChild(opt);
+  pnRenderCatManager();
+  notify('Category deleted', 'var(--red)');
+}
+
+function pnAddSubcat(catKey) {
+  const sub = prompt('Enter new sub-category name:');
+  if (!sub || !sub.trim()) return;
+  if (!pnCustomCats[catKey]) pnCustomCats[catKey] = { emoji:'', subs:[] };
+  if (typeof pnCustomCats[catKey] === 'object' && !Array.isArray(pnCustomCats[catKey])) {
+    if (!pnCustomCats[catKey].subs) pnCustomCats[catKey].subs = [];
+    pnCustomCats[catKey].subs.push(sub.trim());
+  } else {
+    // For built-in cats, store override array
+    if (!pnCustomCats[catKey]) pnCustomCats[catKey] = [];
+    if (Array.isArray(pnCustomCats[catKey])) pnCustomCats[catKey].push(sub.trim());
+  }
+  localStorage.setItem('wr_pn_custom_cats', JSON.stringify(pnCustomCats));
+  pnRenderCatManager();
+  pnUpdateSubcats();
+  notify('Sub-category "' + sub.trim() + '" added');
+}
+
+function pnRemoveSubcat(catKey, sub) {
+  if (!confirm('Remove "' + sub + '"?')) return;
+  if (!pnCustomCats[catKey]) pnCustomCats[catKey] = [];
+  if (Array.isArray(pnCustomCats[catKey])) {
+    pnCustomCats[catKey] = pnCustomCats[catKey].filter(s => s !== sub);
+  } else if (pnCustomCats[catKey]?.subs) {
+    pnCustomCats[catKey].subs = pnCustomCats[catKey].subs.filter(s => s !== sub);
+  }
+  // Also remove from the built-in list override
+  if (PN_SUBCATS_DEFAULT[catKey]) {
+    if (!Array.isArray(pnCustomCats[catKey])) pnCustomCats[catKey] = [];
+    // We can only remove from custom additions, not built-in — notify user
+    notify('Note: Built-in sub-categories can only be hidden, not permanently deleted');
+  }
+  localStorage.setItem('wr_pn_custom_cats', JSON.stringify(pnCustomCats));
+  pnRenderCatManager();
+}
+
+// ── Clear compose form ──
+function pnClearForm() {
+  ['pn-title','pn-body','pn-link','pn-send-date'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  const st = document.getElementById('pn-send-time');
+  if (st) st.value = '09:00';
+  const cat = document.getElementById('pn-category');
+  if (cat) { cat.value = ''; pnUpdateSubcats(); }
+  document.getElementById('pn-title-count').textContent = '0 / 65';
+  document.getElementById('pn-body-count').textContent  = '0 / 240';
+  pnRemoveAttachment();
+  const prev = document.getElementById('pn-preview-card');
+  if (prev) prev.style.display = 'none';
+  if (pnScheduleOn) pnToggleSchedule();
+}
+
+// ══════════════════════════════════════════
+
+// ═══════════ INIT ═══════════
+renderBoard();
+renderAds();
+npUpdateFab(npGetPrefs());
+(function autoConnectFirebase() {
+  const cfg = getFirebaseConfig();
+  if (cfg) initFirebase(cfg);
+})();
+</script>
+</body>
+</html>
